@@ -17,7 +17,7 @@ public class MeepMeepTesting {
         double GOAL_HEADING = Math.toRadians(135);
         final Vector2d GOAL = new Vector2d(-20, 22);
         final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
-        final Vector2d PARK_2 = new Vector2d(30, 60);
+        final Vector2d PARK_2 = new Vector2d(28, 61);
         final Vector2d PARK_1 = new Vector2d(-34, 30);
         final Vector2d SPIKE_3 = new Vector2d(-12, 20);
         final Vector2d SPIKE_2 = new Vector2d(12, 20);
@@ -26,7 +26,7 @@ public class MeepMeepTesting {
         final Vector2d SPIKE_2_FINAL = new Vector2d(12, 50);
         final Vector2d SPIKE_1_FINAL = new Vector2d(36, 50);
 //        final Pose2d START_POSE = new Pose2d(60, -12, Math.toRadians(180));
-        final Pose2d startPose = new Pose2d(-60, 10, Math.toRadians(0));
+        final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
         final Pose2d START_POSE2 = new Pose2d(55, 10, Math.toRadians(180));
         double GOAL_HEADING2 = Math.toRadians(135);
         final Vector2d GOAL2 = new Vector2d(-35, 20);
@@ -95,11 +95,14 @@ public class MeepMeepTesting {
         // GOAL
         myFirstBot.runAction(
                 myFirstBot.getDrive().actionBuilder(startPose)
-                        .waitSeconds(3)
-                        .splineTo(new Vector2d(-61,56), Math.toRadians(90))
-//                        .splineTo(PARK_1, Math.toRadians(45))
-                        .splineTo(new Vector2d(-30,50), Math.toRadians(0))
-                        .splineToLinearHeading(new Pose2d(new Vector2d(60,10), Math.toRadians(180)), -1)
+//                        .waitSeconds(3)
+//                        .splineTo(new Vector2d(-61,56), Math.toRadians(90))
+////                        .splineTo(PARK_1, Math.toRadians(45))
+//                        .splineTo(new Vector2d(-30,50), Math.toRadians(0))
+//                        .splineToLinearHeading(new Pose2d(new Vector2d(60,10), Math.toRadians(180)), -1)
+//                        .lineToX(30)
+                        .splineTo(PARK_1, Math.toRadians(45))
+                        .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), 1)
 
                         .build()
         );

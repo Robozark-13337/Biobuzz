@@ -28,7 +28,7 @@ public class Turret {
     public static int LEFT_LIMIT = -160;
     public static int RIGHT_LIMIT = 130;
     public static int HOME_POSITION = 0;
-    public static double HOME_kP = 0.004;
+    public static double HOME_kP = 0.01;
     private double lastTargetSeenTime = 0;
     public static double TARGET_LOST_DELAY = 0.4;
 

@@ -19,39 +19,41 @@ public class TheGas2 extends LinearOpMode {
 
         Robot robot = Robot.get().Init(Robot.Mode.TELEOP, hardwareMap, telemetry);
 
-        // ✅ Persistent state (does NOT reset every loop)
+        try {
+            // ✅ Persistent state (does NOT reset every loop)
 //        Robot.RobotState state = Robot.RobotState.IDLE;
-        if (robot.limelight != null) robot.limelight.getAprilTags();
-        waitForStart();
+            if (robot.limelight != null) robot.limelight.getAprilTags();
+            boolean isIdle = false;
+            waitForStart();
 
-        while (opModeIsActive()) {
+            while (opModeIsActive()) {
 
-            /* ================= DRIVE ================= */
+                /* ================= DRIVE ================= */
 
-            double forward = gamepad1.left_stick_y;   // Forward/back
-            double strafe  =  gamepad1.left_stick_x;   // Left/right
-            double rotate  = -gamepad1.right_stick_x;  // Turn
-            double speed   = 0.3 + 0.7 * gamepad1.right_trigger;
+                double forward = gamepad1.left_stick_y;  // Forward/back (inverted Y for FTC gamepad)
+                double strafe  =  gamepad1.left_stick_x;   // Left/right
+                double rotate  = -gamepad1.right_stick_x;  // Turn
+                double speed   = (0.3 + (0.7 * gamepad1.right_trigger));
 
-            robot.mecanumTeleop.Drive(strafe, forward, rotate, speed);
+                robot.mecanumTeleop.Drive(strafe, forward, rotate, speed);
 
 
-            /* ================= INPUTS ================= */
+                /* ================= INPUTS ================= */
 
-            boolean shootFixed   = gamepad2.a || gamepad1.a;
-            boolean shootDynamic = gamepad2.b || gamepad1.b;
-            boolean intakeIn     = gamepad1.right_bumper || gamepad2.right_bumper;
-            boolean intakeOut    = gamepad1.left_bumper  || gamepad2.left_bumper;
+                boolean shootFixed   = gamepad2.a || gamepad1.a;
+                boolean shootDynamic = gamepad2.b || gamepad1.b;
+                boolean intakeIn     = gamepad1.right_bumper || gamepad2.right_bumper;
+                boolean intakeOut    = gamepad1.left_bumper  || gamepad2.left_bumper;
 
-            /* ================= SAFE VISION ================= */
+                /* ================= SAFE VISION ================= */
 
-            double tagArea = 0;
-            double tagX = 0;
-            boolean hasTarget = false;
-            //Update tags
-            if (robot.limelight != null) {
-                robot.limelight.getAprilTags();
-            }
+                double tagArea = 0;
+                double tagX = 0;
+                boolean hasTarget = false;
+                //Update tags
+                if (robot.limelight != null) {
+                    robot.limelight.getAprilTags();
+                }
 
 //            if (robot.limelight != null && robot.limelight.hasValidTarget()) {
 //                if (robot.limelight.getTagID() == Robot.TARGET_TAG){
@@ -63,52 +65,56 @@ public class TheGas2 extends LinearOpMode {
 //                }
 //            }
 
-            if (robot.limelight != null && robot.limelight.hasValidTarget()) {
-                if (robot.limelight.getTagID() == 36 || robot.limelight.getTagID() == 38){
-                    robot.flightRecorder.addData("Tag", robot.limelight.getTagID());
-                    tagArea = robot.limelight.getTagArea();
-                    tagX = robot.limelight.getTagLocationX();
+                if (robot.limelight != null && robot.limelight.hasValidTarget()) {
+                    if (robot.limelight.getTagID() == 36 || robot.limelight.getTagID() == 38){
+                        robot.flightRecorder.addData("Tag", robot.limelight.getTagID());
+                        tagArea = robot.limelight.getTagArea();
+                        tagX = robot.limelight.getTagLocationX();
 
-                    hasTarget = true;
+                        hasTarget = true;
+                    }
                 }
-            }
 
 
 
-            // Always call shooter.periodic and turret update so they can handle lost/seen targets
-            robot.turret.updateTrackingLimelight(tagX, hasTarget);
+                // Always call shooter.periodic and turret update so they can handle lost/seen targets
+                robot.turret.updateTrackingLimelight(tagX, hasTarget);
 
 
-            /* ================= TUNE SHOOTER ================= */
+                /* ================= TUNE SHOOTER ================= */
 
-            if (gamepad1.dpadUpWasPressed()) {
-                Robot.SHOOTER_READY_VELOCITY += 100;
-            } else if (gamepad1.dpadDownWasPressed()) {
-                Robot.SHOOTER_READY_VELOCITY -= 100;
-            }
-
-            if (gamepad1.x){
-                robot.turret.returnToHome();
-            }
-
-
-            /* ================= STATE TRANSITIONS ================= */
-            if (shootFixed) {
-                robot.shooter.setMode(Shooter.Mode.FIXED);
-                robot.shooter.setTargetVelocity(Robot.SHOOTER_READY_VELOCITY);
-                if (robot.shooter.isAtTargetVelocity()) {
-                    robot.latch.setPosition(LATCH_OPEN);
-                    robot.intake.runIntake();
-                    robot.intake.runTransfer();
+                if (gamepad1.dpadUpWasPressed() || gamepad2.dpadUpWasPressed()) {
+                    Robot.SHOOTER_READY_VELOCITY += 50;
+                } else if (gamepad1.dpadDownWasPressed() || gamepad2.dpadDownWasPressed()) {
+                    Robot.SHOOTER_READY_VELOCITY -= 50;
                 }
-            } else if (shootDynamic) {
-                robot.shooter.setMode(Shooter.Mode.DYNAMIC);
-                if (robot.shooter.isAtTargetVelocity()) {
-                    robot.latch.setPosition(LATCH_OPEN);
-                    robot.intake.runIntake();
-                    robot.intake.runTransfer();
 
+                if (gamepad1.dpadLeftWasPressed() || gamepad2.dpadLeftWasPressed()) {
+                    isIdle = !isIdle;
                 }
+
+                if (gamepad1.x){
+                    robot.turret.returnToHome();
+                }
+
+
+                /* ================= STATE TRANSITIONS ================= */
+                if (shootFixed) {
+                    robot.shooter.setMode(Shooter.Mode.FIXED);
+                    robot.shooter.setTargetVelocity(Robot.SHOOTER_READY_VELOCITY);
+                    if (robot.shooter.isAtTargetVelocity()) {
+                        robot.latch.setPosition(LATCH_OPEN);
+                        robot.intake.runIntake();
+                        robot.intake.runTransfer();
+                    }
+                } else if (shootDynamic) {
+                    robot.shooter.setMode(Shooter.Mode.DYNAMIC);
+                    if (robot.shooter.isAtTargetVelocity()) {
+                        robot.latch.setPosition(LATCH_OPEN);
+                        robot.intake.runIntake();
+                        robot.intake.runTransfer();
+
+                    }
 //            } else if (gamepad2.right_trigger >= .05) {
 //                robot.shooter.setMode(Shooter.Mode.RAW);
 //                robot.shooter.setRaw(gamepad2.right_trigger);
@@ -117,38 +123,51 @@ public class TheGas2 extends LinearOpMode {
 //                    robot.intake.runIntake();
 //                    robot.intake.runTransfer();
 //                }
-            } else if (intakeOut) {
-                robot.shooter.setRaw(-0.5);
-                robot.intake.runOutTake();
-                robot.latch.setPosition(LATCH_OPEN);
-            } else if (intakeIn) {
-                robot.shooter.setRaw(0);
-                robot.intake.runServoB();
-                robot.intake.runIntake();
-                robot.latch.setPosition(LATCH_CLOSED);
-            } else {
-                robot.shooter.setRaw(0);
-                robot.intake.stopIntake();
-                robot.latch.setPosition(LATCH_CLOSED);
-//                shooter.setIdle();
-            }
-            robot.shooter.periodic(tagArea);
+                } else if (intakeOut) {
+                    robot.shooter.setRaw(-0.5);
+                    robot.intake.runOutTake();
+                    robot.latch.setPosition(LATCH_OPEN);
+                } else if (intakeIn) {
+                    if (isIdle) {
+                        robot.shooter.setIdle();
+                    } else {
+                        robot.shooter.setRaw(0);
+                    }
+                    robot.intake.runServoB();
+                    robot.intake.runIntake();
+                    robot.latch.setPosition(LATCH_CLOSED);
+                } else if (isIdle) {
+                    robot.shooter.setIdle();
+                    robot.intake.stopIntake();
+                    robot.latch.setPosition(LATCH_CLOSED);
+                } else {
+                    robot.shooter.setRaw(0);
+                    robot.intake.stopIntake();
+                    robot.latch.setPosition(LATCH_CLOSED);
+                }
+                robot.shooter.periodic(tagArea);
 
 
-            /* ================= TELEMETRY ================= */
+                /* ================= TELEMETRY ================= */
 
 //            robot.flightRecorder.addData("State", state);
-            robot.flightRecorder.addData("Ranger", robot.ranger.getDistance());
-            robot.flightRecorder.addData("Turret Pos", robot.turret.getPosition());
-            robot.flightRecorder.addData("TurretDiag", robot.turret.getDiagnostics());
-            robot.flightRecorder.addData("Tag", hasTarget ? robot.limelight.getTagID() : "None");
-            robot.flightRecorder.addData("Velocity", robot.shooter.getVelocity());
-            robot.flightRecorder.addData("Distance", tagArea);
-            robot.flightRecorder.addData("X", tagX);
-            robot.flightRecorder.addData("Pose", robot.limelight.tagPose);
-            robot.flightRecorder.addData("Y", robot.limelight.getTagLocationY());
-            robot.flightRecorder.addData("Ready Velocity", Robot.SHOOTER_READY_VELOCITY);
-            robot.flightRecorder.update();
+                robot.flightRecorder.addData("Drive Speed", speed);
+                robot.flightRecorder.addData("Right Trigger", gamepad1.right_trigger);
+                robot.flightRecorder.addData("Shooter Idle Mode", isIdle);
+                robot.flightRecorder.addData("Ranger", robot.ranger.getDistance());
+                robot.flightRecorder.addData("Turret Pos", robot.turret.getPosition());
+                robot.flightRecorder.addData("TurretDiag", robot.turret.getDiagnostics());
+                robot.flightRecorder.addData("Tag", hasTarget ? robot.limelight.getTagID() : "None");
+                robot.flightRecorder.addData("Velocity", robot.shooter.getVelocity());
+                robot.flightRecorder.addData("Distance", tagArea);
+                robot.flightRecorder.addData("X", tagX);
+                robot.flightRecorder.addData("Pose", robot.limelight.tagPose);
+                robot.flightRecorder.addData("Y", robot.limelight.getTagLocationY());
+                robot.flightRecorder.addData("Ready Velocity", Robot.SHOOTER_READY_VELOCITY);
+                robot.flightRecorder.update();
+            }
+        } finally {
+            robot.stop();
         }
     }
 }

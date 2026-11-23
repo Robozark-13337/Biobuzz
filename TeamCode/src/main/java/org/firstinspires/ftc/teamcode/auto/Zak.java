@@ -18,7 +18,7 @@ public class Zak extends LinearOpMode {
     double GOAL_HEADING = Math.toRadians(135);
     final Vector2d GOAL = new Vector2d(-20, 22);
     final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
-    final Vector2d PARK_2 = new Vector2d(30, 60);
+    final Vector2d PARK_2 = new Vector2d(28, 61);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
     final Vector2d SPIKE_3 = new Vector2d(-12, 20);
     final Vector2d SPIKE_2 = new Vector2d(12, 20);
@@ -27,7 +27,7 @@ public class Zak extends LinearOpMode {
     final Vector2d SPIKE_2_FINAL = new Vector2d(12, 50);
     final Vector2d SPIKE_1_FINAL = new Vector2d(36, 50);
     //        final Pose2d START_POSE = new Pose2d(60, -12, Math.toRadians(180));
-    final Pose2d startPose = new Pose2d(-60, 10, Math.toRadians(0));
+    final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
     final Pose2d START_POSE2 = new Pose2d(55, 10, Math.toRadians(180));
     double GOAL_HEADING2 = Math.toRadians(135);
     final Vector2d GOAL2 = new Vector2d(-35, 20);
@@ -77,25 +77,29 @@ public class Zak extends LinearOpMode {
                 .afterTime(0, autoActions.shooterIdle())
 //                .setTangent(Math.toRadians(315))
                 .afterTime(0, autoActions.fire(1100))
-                .afterTime(5, autoActions.stopShooter())
+                .afterTime(3, autoActions.stopShooter())
                 .waitSeconds(5)
 
-                .afterTime(0, autoActions.intake())
-                .setTangent(Math.toRadians(0))
-                .splineTo(new Vector2d(-61,56), Math.toRadians(90))
-                .stopAndAdd(new ParallelAction(
-                        autoActions.intake(),
-                        new SleepAction(2)
-                ))
-                .afterTime(0, autoActions.stopIntake())
+                .splineTo(PARK_1, Math.toRadians(45))
+                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), 1)
+
+
+//                .afterTime(0, autoActions.intake())
+//                .setTangent(Math.toRadians(0))
+//                .splineTo(new Vector2d(-61,56), Math.toRadians(90))
+//                .stopAndAdd(new ParallelAction(
+//                        autoActions.intake(),
+//                        new SleepAction(2)
+//                ))
+//                .afterTime(0, autoActions.stopIntake())
 
                 //Park
-                .splineTo(new Vector2d(-30,50), Math.toRadians(0))
-                .splineToLinearHeading(new Pose2d(new Vector2d(65,10), Math.toRadians(180)), -1)
-                .afterTime(0, autoActions.fire(1100))
-                .afterTime(5, autoActions.stopShooter())
-                .waitSeconds(3)
-                .splineTo(PARK_2, Math.toRadians(0))
+//                .splineTo(new Vector2d(-30,50), Math.toRadians(0))
+//                .splineToLinearHeading(new Pose2d(new Vector2d(65,10), Math.toRadians(180)), -1)
+//                .afterTime(0, autoActions.fire(1100))
+//                .afterTime(3, autoActions.stopShooter())
+//                .waitSeconds(3)
+//                .lineToX(30)
 ;
 
         /* ---------------- RUN AUTO ---------------- */
