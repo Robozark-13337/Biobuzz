@@ -24,9 +24,9 @@ public class Shooter {
     public static double kP = 0.003;
     public static double kI = 0.0;
     public static double kD = 0.0;
-    public static double kV = 0.000551;
+    public static double kV = 0.00039;
     public static double VELO_TOL = 20;
-    public static double IDLE_VELO = 1100; // Match your LUT sign (negative)
+    public static double IDLE_VELO = 900; // Match your LUT sign (negative)
 
     public static Mode mode = Mode.RAW;
 //    public static double shootVelocity = Robot.SHOOTER_READY_VELOCITY;
@@ -49,8 +49,8 @@ public class Shooter {
         right = hw.get(DcMotorEx.class, "rightFlyWheel");
         // ... rest of your hardware setup ...
 
-        left.setDirection(DcMotorSimple.Direction.REVERSE);
-        right.setDirection(DcMotorSimple.Direction.FORWARD);
+        left.setDirection(DcMotorSimple.Direction.FORWARD);
+        right.setDirection(DcMotorSimple.Direction.REVERSE);
 
         battery = hw.voltageSensor.iterator().next();
         distToVelo = buildLUT();

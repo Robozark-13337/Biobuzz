@@ -28,7 +28,7 @@ public class Turret {
     public static int LEFT_LIMIT = -160;
     public static int RIGHT_LIMIT = 130;
     public static int HOME_POSITION = 0;
-    public static double HOME_kP = 0.004;
+    public static double HOME_kP = 0.01;
     private double lastTargetSeenTime = 0;
     public static double TARGET_LOST_DELAY = 0.4;
 
@@ -38,7 +38,7 @@ public class Turret {
 
     public void init(HardwareMap hardwareMap) {
         turretMotor = hardwareMap.get(DcMotorEx.class, "turret_motor");
-        turretMotor.setDirection(DcMotorEx.Direction.REVERSE);
+        turretMotor.setDirection(DcMotorEx.Direction.FORWARD);
         turretMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         turretMotor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         turretMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
