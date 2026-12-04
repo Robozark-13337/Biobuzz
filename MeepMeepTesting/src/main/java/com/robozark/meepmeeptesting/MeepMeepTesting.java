@@ -26,8 +26,8 @@ public class MeepMeepTesting {
         final Vector2d PARK_1 = new Vector2d(-34, 30);
         final Vector2d COLLECT_1 = new Vector2d(-61, 60);
         final Vector2d COLLECT_2 = new Vector2d(-61, 45);
-        final Vector2d COLLECT_3 = new Vector2d(68, 30);
-        final Vector2d DODGE_1 = new Vector2d( 66,  4);
+        final Vector2d COLLECT_3 = new Vector2d(68.5, 23);
+        final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
         final Vector2d SHOOTY_2 = new Vector2d(65, 10);
         final Vector2d SPIKE_3 = new Vector2d(-12, 20);
         final Vector2d SPIKE_2 = new Vector2d(12, 20);
@@ -136,14 +136,18 @@ public class MeepMeepTesting {
                         .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
                         .waitSeconds(3)
 
-                        // 4. Collect 3 & Return: Rotate to face 90° (up) while dipping down (Y=4) to clear pollen deposit, then drive up to COLLECT_3 facing 90° (up)
-                        .splineToLinearHeading(new Pose2d(DODGE_1, Math.toRadians(90)), Math.toRadians(270))
-                        .setTangent(Math.toRadians(90)) // makes it look up
-                        .splineTo(COLLECT_3, Math.toRadians(90))
-                        .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
+                        // 4. Collect 3  Drive East along (45,30)->(68,30) facing East (0°)
+                        .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(135))
+                        .setTangent(0)
+                        .splineTo(COLLECT_3, Math.toRadians(0))
+                        .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(0))
+
+
+                        // 5. Return: retrace back West facing (180°) to SHOOTY_2
+                        .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(45))
                         .waitSeconds(3)
 
-                        // 5. Parking Run
+                        // 6. Parking Run
                         .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(90)), Math.toRadians(90))
                         .build()
         );

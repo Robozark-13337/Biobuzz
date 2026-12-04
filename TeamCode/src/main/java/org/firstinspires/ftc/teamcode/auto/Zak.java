@@ -17,9 +17,17 @@ import java.lang.Math;
 public class Zak extends LinearOpMode {
     double GOAL_HEADING = Math.toRadians(135);
     final Vector2d GOAL = new Vector2d(-20, 22);
+    final Vector2d PIVOT_1 = new Vector2d(-35, 47);
+    final Vector2d PIVOT_2 = new Vector2d(25, 36);
+    final Vector2d PIVOT_3 = new Vector2d(45, 15);
     final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
     final Vector2d PARK_2 = new Vector2d(28, 61);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
+    final Vector2d COLLECT_1 = new Vector2d(-61, 60);
+    final Vector2d COLLECT_2 = new Vector2d(-61, 45);
+    final Vector2d COLLECT_3 = new Vector2d(68.5, 23);
+    final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
+    final Vector2d SHOOTY_2 = new Vector2d(65, 10);
     final Vector2d SPIKE_3 = new Vector2d(-12, 20);
     final Vector2d SPIKE_2 = new Vector2d(12, 20);
     final Vector2d SPIKE_1 = new Vector2d(36, 25);
@@ -75,13 +83,50 @@ public class Zak extends LinearOpMode {
         TrajectoryActionBuilder tab = drive.actionBuilder(startPose, poseMap)
                 // Preload score
                 .afterTime(0, autoActions.shooterIdle())
+//                  .setTangent(Math.toRadians(315))
+                .afterTime(0, autoActions.fire(1100))
+                .afterTime(3, autoActions.stopShooter())
+                .waitSeconds(3)
+
+                // 1. Intake Run: Turn on intake, drive through COLLECT_1 & COLLECT_2 facing 90° (up)
+                .afterTime(0, autoActions.intake())
+                .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(50.0))
+                .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))
+                .afterTime(0, autoActions.stopIntake())
+
+                // 2. Smooth Pivoting: Match start/end tangents across waypoints to prevent deceleration loops
+                .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(0))
+                .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(330))
+                .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(270))
+
+                // 3. Drive to Scoring Position with smooth acceleration profile on rotation
+                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
+                // SHOOT 2
+                .afterTime(0, autoActions.shooterIdle())
 //                .setTangent(Math.toRadians(315))
                 .afterTime(0, autoActions.fire(1100))
                 .afterTime(3, autoActions.stopShooter())
-                .waitSeconds(5)
+                .waitSeconds(3)
 
-                .splineTo(PARK_1, Math.toRadians(45))
-                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), 1)
+                // 4. Collect 3: Turn on intake, drive East along (46.5, 23) -> (68.5, 23) facing East (0°)
+                .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(135))
+                .afterTime(0, autoActions.intake())
+                .setTangent(0)
+                .splineTo(COLLECT_3, Math.toRadians(0))
+                .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(0))
+                .afterTime(0, autoActions.stopIntake())
+
+                // 5. Return: retrace back West facing (180°) to SHOOTY_2
+                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(45))
+                // SHOOT 3
+                .afterTime(0, autoActions.shooterIdle())
+//                .setTangent(Math.toRadians(315))
+                .afterTime(0, autoActions.fire(1100))
+                .afterTime(3, autoActions.stopShooter())
+                .waitSeconds(3)
+
+                // 6. Parking Run
+                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(90)), Math.toRadians(90))
 
 
 //                .afterTime(0, autoActions.intake())
