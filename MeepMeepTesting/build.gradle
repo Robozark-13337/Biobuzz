@@ -1,5 +1,6 @@
 plugins {
     id 'java-library'
+    id 'application'
 }
 java {
     sourceCompatibility JavaVersion.VERSION_11
@@ -11,4 +12,18 @@ repositories {
 
 dependencies {
     implementation 'com.acmerobotics.roadrunner:MeepMeep:0.1.7'
+}
+
+application {
+    mainClass = 'com.robozark.meepmeeptesting.MeepMeepTesting'
+}
+
+tasks.addRule("Pattern: <className>.main()") { String taskName ->
+    if (taskName.endsWith(".main()")) {
+        def className = taskName.substring(0, taskName.length() - 7)
+        project.tasks.register(taskName, JavaExec) {
+            classpath = sourceSets.main.runtimeClasspath
+            mainClass = className
+        }
+    }
 }

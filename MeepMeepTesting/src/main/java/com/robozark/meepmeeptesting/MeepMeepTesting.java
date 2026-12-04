@@ -19,13 +19,15 @@ public class MeepMeepTesting {
         double GOAL_HEADING = Math.toRadians(135);
         final Vector2d GOAL = new Vector2d(-20, 22);
         final Vector2d PIVOT_1 = new Vector2d(-35, 47);
-        final Vector2d PIVOT_2 = new Vector2d(38, 36);
+        final Vector2d PIVOT_2 = new Vector2d(25, 36);
+        final Vector2d PIVOT_3 = new Vector2d(45, 15);
         final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
         final Vector2d PARK_2 = new Vector2d(28, 61);
         final Vector2d PARK_1 = new Vector2d(-34, 30);
         final Vector2d COLLECT_1 = new Vector2d(-61, 60);
         final Vector2d COLLECT_2 = new Vector2d(-61, 45);
         final Vector2d COLLECT_3 = new Vector2d(68, 30);
+        final Vector2d DODGE_1 = new Vector2d( 66,  4);
         final Vector2d SHOOTY_2 = new Vector2d(65, 10);
         final Vector2d SPIKE_3 = new Vector2d(-12, 20);
         final Vector2d SPIKE_2 = new Vector2d(12, 20);
@@ -117,21 +119,32 @@ public class MeepMeepTesting {
                         .build()
         );
 */
-        // 48 Point Auto
+        // 48 Point Auto (Optimized Spline Trajectory)
         myFirstBot.runAction(
                 myFirstBot.getDrive().actionBuilder(startPose)
                         .waitSeconds(3)
-                        // Slow down specifically during the drive to COLLECT_1 (e.g., 20 in/s instead of default 100 in/s)
+                        // 1. Intake Run: Use .splineTo to drive forward to COLLECT_1 & COLLECT_2 facing 90° (up)
                         .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(50.0))
-                        .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))  // Curve down/right towards center (-45 deg)
-                        .splineTo(PIVOT_1, Math.toRadians(0))
-                        .splineTo(PIVOT_2, Math.toRadians(330))
-                        .splineTo(SHOOTY_2, Math.toRadians(180))
+                        .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))
+
+                        // 2. Smooth Pivoting: Match start/end tangents across waypoints to prevent deceleration loops
+                        .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(0))
+                        .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(330))
+                        .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(270))
+
+                        // 3. Drive to Scoring Position with smooth acceleration profile on rotation
+                        .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
                         .waitSeconds(3)
+
+                        // 4. Collect 3 & Return: Rotate to face 90° (up) while dipping down (Y=4) to clear pollen deposit, then drive up to COLLECT_3 facing 90° (up)
+                        .splineToLinearHeading(new Pose2d(DODGE_1, Math.toRadians(90)), Math.toRadians(270))
+                        .setTangent(Math.toRadians(90)) // makes it look up
                         .splineTo(COLLECT_3, Math.toRadians(90))
-                        .splineTo(SHOOTY_2, Math.toRadians(180))
+                        .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
                         .waitSeconds(3)
-                        .splineTo(PARK_2, Math.toRadians(90))
+
+                        // 5. Parking Run
+                        .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(90)), Math.toRadians(90))
                         .build()
         );
 //        myFirstBot.runAction(
