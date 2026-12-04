@@ -63,10 +63,17 @@ public class Robot{
     }
 
     public void reset() {
-        intake.stopIntake();
-        turret.reset();
+        if (intake != null) intake.stopIntake();
+        if (turret != null) turret.reset();
 //        shooter.setIdle();
-        shooter.setRaw(0);
+        if (shooter != null) shooter.setRaw(0);
+    }
+
+    public void stop() {
+        reset();
+        if (limelight != null) {
+            limelight.stop();
+        }
     }
 
     public Robot Init(Mode mode, HardwareMap hardwareMap, Telemetry telemetry) {

@@ -64,6 +64,12 @@ public class LimeLight {
 
     public void setPipeline(int pipeline) {vision.pipelineSwitch(pipeline);}
 
+    public void stop() {
+        if (vision != null) {
+            vision.stop();
+        }
+    }
+
     public int getPipeline()
     {
         return result != null ? result.getPipelineIndex() : -1;
