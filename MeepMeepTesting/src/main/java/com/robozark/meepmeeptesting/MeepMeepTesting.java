@@ -1,5 +1,7 @@
 package com.robozark.meepmeeptesting;
 
+import com.acmerobotics.roadrunner.TranslationalVelConstraint;
+import com.acmerobotics.roadrunner.ProfileAccelConstraint; // Optional (if you also want to limit acceleration)
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
 import com.noahbres.meepmeep.MeepMeep;
@@ -16,9 +18,15 @@ public class MeepMeepTesting {
 
         double GOAL_HEADING = Math.toRadians(135);
         final Vector2d GOAL = new Vector2d(-20, 22);
+        final Vector2d PIVOT_1 = new Vector2d(-35, 47);
+        final Vector2d PIVOT_2 = new Vector2d(38, 36);
         final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
         final Vector2d PARK_2 = new Vector2d(30, 60);
         final Vector2d PARK_1 = new Vector2d(-34, 30);
+        final Vector2d COLLECT_1 = new Vector2d(-61, 60);
+        final Vector2d COLLECT_2 = new Vector2d(-61, 45);
+        final Vector2d COLLECT_3 = new Vector2d(68, 30);
+        final Vector2d SHOOTY_2 = new Vector2d(65, 10);
         final Vector2d SPIKE_3 = new Vector2d(-12, 20);
         final Vector2d SPIKE_2 = new Vector2d(12, 20);
         final Vector2d SPIKE_1 = new Vector2d(36, 25);
@@ -92,6 +100,8 @@ public class MeepMeepTesting {
 //
 //                        .build()
 //    );
+
+        /*
         // GOAL
         myFirstBot.runAction(
                 myFirstBot.getDrive().actionBuilder(startPose)
@@ -100,7 +110,24 @@ public class MeepMeepTesting {
                         .splineTo(PARK_2, Math.toRadians(90))
                         .build()
         );
-
+*/
+        // 48 Point Auto
+        myFirstBot.runAction(
+                myFirstBot.getDrive().actionBuilder(startPose)
+                        .waitSeconds(3)
+                        // Slow down specifically during the drive to COLLECT_1 (e.g., 20 in/s instead of default 100 in/s)
+                        .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(50.0))
+                        .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))  // Curve down/right towards center (-45 deg)
+                        .splineTo(PIVOT_1, Math.toRadians(0))
+                        .splineTo(PIVOT_2, Math.toRadians(330))
+                        .splineTo(SHOOTY_2, Math.toRadians(180))
+                        .waitSeconds(3)
+                        .splineTo(COLLECT_3, Math.toRadians(90))
+                        .splineTo(SHOOTY_2, Math.toRadians(180))
+                        .waitSeconds(3)
+                        .splineTo(PARK_2, Math.toRadians(90))
+                        .build()
+        );
 //        myFirstBot.runAction(
 //                myFirstBot.getDrive().actionBuilder(new Pose2d(60, 10, Math.toRadians(180)))
 //
@@ -156,4 +183,7 @@ public class MeepMeepTesting {
                 .addEntity(myFirstBot)
                 .start();
     }
+
+    //private static org.firstinspires.ftc.teamcode.mechanisms.Shooter.InterpLUT splineTo(Vector2d park2, double radians) {
+    //}
 }
