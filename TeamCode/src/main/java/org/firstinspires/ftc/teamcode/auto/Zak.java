@@ -28,24 +28,8 @@ public class Zak extends LinearOpMode {
     final Vector2d COLLECT_3 = new Vector2d(68.5, 23);
     final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
     final Vector2d SHOOTY_2 = new Vector2d(65, 10);
-    final Vector2d SPIKE_3 = new Vector2d(-12, 20);
-    final Vector2d SPIKE_2 = new Vector2d(12, 20);
-    final Vector2d SPIKE_1 = new Vector2d(36, 25);
-    final Vector2d SPIKE_3_FINAL = new Vector2d(-12, 50);
-    final Vector2d SPIKE_2_FINAL = new Vector2d(12, 50);
-    final Vector2d SPIKE_1_FINAL = new Vector2d(36, 50);
-    //        final Pose2d START_POSE = new Pose2d(60, -12, Math.toRadians(180));
     final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
-    final Pose2d START_POSE2 = new Pose2d(55, 10, Math.toRadians(180));
-    double GOAL_HEADING2 = Math.toRadians(135);
-    final Vector2d GOAL2 = new Vector2d(-35, 20);
-    final Pose2d GOAL_POSE2 = new Pose2d(GOAL2, GOAL_HEADING);
 
-    //        final Pose2d Gate = new Pose2d(-2, 45, Math.toRadians(90));
-    final Vector2d Gate = new Vector2d(10.5, 55.5);
-    double GOAL_BACk_HEADING = Math.toRadians(156);
-    final Vector2d GOAL_BACK = new Vector2d(54, 12);
-    final Pose2d GOAL_BACK_POSE = new Pose2d(GOAL_BACK, GOAL_BACk_HEADING);
 
     PoseMap poseMap = Robot.alliance == Robot.Alliance.RED
             ? (pose -> pose)
