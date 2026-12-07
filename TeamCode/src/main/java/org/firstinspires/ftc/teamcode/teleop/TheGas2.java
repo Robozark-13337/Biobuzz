@@ -4,9 +4,14 @@ import static org.firstinspires.ftc.teamcode.Robot.LATCH_CLOSED;
 import static org.firstinspires.ftc.teamcode.Robot.LATCH_OPEN;
 
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.roadrunner.Pose2d;
+import com.acmerobotics.roadrunner.Pose2dDual;
+import com.acmerobotics.roadrunner.PoseMap;
+import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.MecanumDriveRR;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.mechanisms.Shooter;
 
@@ -19,12 +24,32 @@ public class TheGas2 extends LinearOpMode {
 
         Robot robot = Robot.get().Init(Robot.Mode.TELEOP, hardwareMap, telemetry);
 
+        final Vector2d GOAL = new Vector2d(-16, -16);
+        final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
+
+
+        PoseMap poseMap = Robot.alliance == Robot.Alliance.RED
+                ? (pose -> pose)
+                : (pose -> new Pose2dDual<>(
+                pose.position.x,
+                pose.position.y.unaryMinus(),
+                pose.heading.inverse()
+        ));
+
+        Pose2d mappedStartPose = Robot.alliance == Robot.Alliance.RED
+                ? startPose
+                : new Pose2d(
+                startPose.position.x,
+                -startPose.position.y,
+                -startPose.heading.toDouble()
+        );
         try {
             // ✅ Persistent state (does NOT reset every loop)
 //        Robot.RobotState state = Robot.RobotState.IDLE;
             if (robot.limelight != null) robot.limelight.getAprilTags();
             boolean isIdle = false;
             waitForStart();
+            MecanumDriveRR drive = new MecanumDriveRR(hardwareMap, mappedStartPose);
 
             while (opModeIsActive()) {
 
@@ -78,7 +103,7 @@ public class TheGas2 extends LinearOpMode {
 
 
                 // Always call shooter.periodic and turret update so they can handle lost/seen targets
-                robot.turret.updateTrackingLimelight(tagX, hasTarget);
+                robot.turret.updateFieldCentric(drive, GOAL);
 
 
                 /* ================= TUNE SHOOTER ================= */

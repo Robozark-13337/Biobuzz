@@ -142,6 +142,12 @@ public class AutoActions {
             return false;
         };
     }
+    public Action turretTrackFieldCentric(MecanumDriveRR drive, Vector2d target) {
+        return packet -> {
+            robot.turret.updateFieldCentric(drive, target);
+            return true; // keep running forever using odometry
+        };
+    }
 
     public Action stopShooter() {
         return packet -> {

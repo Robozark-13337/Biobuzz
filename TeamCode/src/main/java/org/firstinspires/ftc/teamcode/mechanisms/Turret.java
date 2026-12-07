@@ -3,11 +3,9 @@ package org.firstinspires.ftc.teamcode.mechanisms;
 import com.acmerobotics.dashboard.config.Config;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
-import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Vector2d;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -25,8 +23,12 @@ public class Turret {
     public static double kF = 0.01;      // Feedforward (helps overcome friction)
     public static double MAX_AUTO_POWER = 0.6;
     public static double DEADZONE_DEG = 0.5;
-    public static int LEFT_LIMIT = -160;
-    public static int RIGHT_LIMIT = 130;
+
+    // ---- Soft Limits (300 Degrees Total: -150° Left to +150° Right) ----
+    public static int LEFT_LIMIT = -150;
+    public static int RIGHT_LIMIT = 150;
+    public static double TICKS_PER_DEGREE = 1.0;
+
     public static int HOME_POSITION = 0;
     public static double HOME_kP = 0.01;
     private double lastTargetSeenTime = 0;
@@ -45,16 +47,23 @@ public class Turret {
         timer.reset();
         lastTime = timer.seconds();
     }
+
     public void reset(){
         resetController(0);
         turretMotor.setPower(0);
     }
 
+    public double getPositionInDegrees() {
+        if (turretMotor == null) return Double.NaN;
+        return turretMotor.getCurrentPosition() / TICKS_PER_DEGREE;
+    }
+
     // ---- Soft Limits ----
     private double limitPower(double power) {
-        int pos = turretMotor.getCurrentPosition();
+        if (turretMotor == null) return power;
+        double pos = getPositionInDegrees();
 
-        // ---- Encoder Limits (TUNE THESE) ----
+        // Enforce 300-degree rotation bounds (-150° to +150°)
         if (pos <= LEFT_LIMIT && power < 0) return 0;
         if (pos >= RIGHT_LIMIT && power > 0) return 0;
 
@@ -65,7 +74,6 @@ public class Turret {
     public void setManualPower(double power) {
         turretMotor.setPower(limitPower(power));
     }
-
 
     public void updateTrackingLimelight(double tx, boolean targetVisible) {
         double currentTime = timer.seconds();
@@ -104,7 +112,6 @@ public class Turret {
 
         lastError = error;
         lastTime = currentTime;
-
     }
 
     private void resetController(double time) {
@@ -125,10 +132,10 @@ public class Turret {
         if (turretMotor == null) return "turretMotor=null";
         String mode = (turretMotor.getMode() != null) ? turretMotor.getMode().toString() : "null";
         String zp = (turretMotor.getZeroPowerBehavior() != null) ? turretMotor.getZeroPowerBehavior().toString() : "null";
-        return String.format("pos=%d mode=%s power=%.2f zp=%s", turretMotor.getCurrentPosition(), mode, turretMotor.getPower(), zp);
+        return String.format("pos=%.1f (raw=%d) mode=%s power=%.2f zp=%s",
+                getPositionInDegrees(), turretMotor.getCurrentPosition(), mode, turretMotor.getPower(), zp);
     }
 
-    // Inside Turret.java
     public void updateFieldCentric(MecanumDriveRR drive, Vector2d targetVec) {
         // 1. Find vector from robot to goal
         double dx = targetVec.x - drive.localizer.getPose().position.x;
@@ -140,12 +147,22 @@ public class Turret {
         // 3. Subtract robot heading to get angle relative to robot chassis
         double relativeAngle = AngleUnit.normalizeRadians(angleToGoal - drive.localizer.getPose().heading.toDouble());
 
-        // 4. Convert to degrees (if your tx logic uses degrees) and update
-        updateTrackingLimelight(Math.toDegrees(relativeAngle), true);
+        // 4. Convert to degrees
+        double targetAngleDeg = Math.toDegrees(relativeAngle);
+
+        // 5. Clamp target angle to 300° total rotation range [-150°, 150°]
+        double clampedTargetDeg = Range.clip(targetAngleDeg, LEFT_LIMIT, RIGHT_LIMIT);
+
+        // 6. Calculate error relative to current turret position
+        double currentPosDeg = getPositionInDegrees();
+        double error = clampedTargetDeg - currentPosDeg;
+
+        // 7. Track to the target position
+        updateTrackingLimelight(error, true);
     }
 
     public void returnToHome() {
-        int pos = turretMotor.getCurrentPosition();
+        double pos = getPositionInDegrees();
         double error = HOME_POSITION - pos;
 
         // small deadzone so it doesn't jitter
@@ -158,5 +175,5 @@ public class Turret {
 
         turretMotor.setPower(limitPower(power));
     }
-
 }
+

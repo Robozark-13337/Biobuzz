@@ -27,7 +27,7 @@ public class Zak extends LinearOpMode {
     final Vector2d COLLECT_2 = new Vector2d(-61, 45);
     final Vector2d COLLECT_3 = new Vector2d(68.5, 23);
     final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
-    final Vector2d SHOOTY_2 = new Vector2d(65, 10);
+    final Vector2d SHOOTY_2 = new Vector2d(58, 10);
     final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
 
 
@@ -138,7 +138,7 @@ public class Zak extends LinearOpMode {
                         new SequentialAction(tab.build()),
                         new ParallelAction(
                                 autoActions.updateLL(),
-                                autoActions.turretTrack(),
+                                autoActions.turretTrackFieldCentric(drive, GOAL),
                                 autoActions.updateShooter(),
 
                                 (packet) -> {
