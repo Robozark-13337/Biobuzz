@@ -76,7 +76,7 @@ public class Zak extends LinearOpMode {
                 .afterTime(0, autoActions.intake())
                 .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(50.0))
                 .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))
-                .afterTime(0, autoActions.stopIntake())
+                .afterTime(3, autoActions.stopIntake())
 
                 // 2. Smooth Pivoting: Match start/end tangents across waypoints to prevent deceleration loops
                 .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(0))
@@ -98,7 +98,7 @@ public class Zak extends LinearOpMode {
                 .setTangent(0)
                 .splineTo(COLLECT_3, Math.toRadians(0))
                 .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(0))
-                .afterTime(0, autoActions.stopIntake())
+                .afterTime(3, autoActions.stopIntake())
 
                 // 5. Return: retrace back West facing (180°) to SHOOTY_2
                 .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(45))
