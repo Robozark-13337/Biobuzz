@@ -1,10 +1,12 @@
 package org.firstinspires.ftc.teamcode.teleop;
 
+import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.Servo;
 
 @TeleOp(name = "Servo Paddle Test", group = "TeleOp")
+@Disabled
 public class ServoPaddle extends LinearOpMode {
 
     static final double INCREMENT   = 0.01;     // amount to slew servo each CYCLE_MS cycle
@@ -18,11 +20,10 @@ public class ServoPaddle extends LinearOpMode {
     boolean rampUp = true;
 
 
-    @Override
     public void runOpMode() {
 
         // Connect to servo named "paddle"
-        servo = hardwareMap.get(Servo.class, "paddle");
+        servo = hardwareMap.get(Servo.class, "LatchServo");
 
         // Wait for the start button
         telemetry.addData(">", "Press Start to scan Paddle Servo.");
