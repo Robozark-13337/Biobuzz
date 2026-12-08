@@ -19,7 +19,7 @@ public class Turret {
 
     // ---- Control Constants ----
     public static double kP = 0.006;
-    public static double kD = 0.005;
+    public static double kD = 0.00001;
     public static double kF = 0.01;      // Feedforward (helps overcome friction)
     public static double MAX_AUTO_POWER = 0.6;
     public static double DEADZONE_DEG = 0.5;
@@ -79,7 +79,7 @@ public class Turret {
         double currentTime = timer.seconds();
         double dt = currentTime - lastTime;
 
-        if (dt <= 0.01) {
+        if (dt <= 0.0001) {
             return;
         }
 

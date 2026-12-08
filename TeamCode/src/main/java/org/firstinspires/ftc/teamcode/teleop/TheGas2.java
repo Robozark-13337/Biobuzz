@@ -62,6 +62,9 @@ public class TheGas2 extends LinearOpMode {
 
                 robot.mecanumTeleop.Drive(strafe, forward, rotate, speed);
 
+                // Update pose estimate from localizer/odometry so robot position tracks properly
+                drive.updatePoseEstimate();
+
 
                 /* ================= INPUTS ================= */
 
@@ -186,6 +189,7 @@ public class TheGas2 extends LinearOpMode {
                 robot.flightRecorder.addData("Velocity", robot.shooter.getVelocity());
                 robot.flightRecorder.addData("Distance", tagArea);
                 robot.flightRecorder.addData("X", tagX);
+                robot.flightRecorder.addData("Localizer Pose", drive.localizer.getPose());
                 robot.flightRecorder.addData("Pose", robot.limelight.tagPose);
                 robot.flightRecorder.addData("Y", robot.limelight.getTagLocationY());
                 robot.flightRecorder.addData("Ready Velocity", Robot.SHOOTER_READY_VELOCITY);

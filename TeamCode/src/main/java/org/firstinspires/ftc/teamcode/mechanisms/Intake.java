@@ -16,7 +16,7 @@ public class Intake {
     public void init(HardwareMap hardwareMap) {
         IntakeMotor = hardwareMap.get(DcMotorEx.class, "intakeMotor");
         // Use DcMotorSimple.Direction for consistency
-        IntakeMotor.setDirection(DcMotorSimple.Direction.FORWARD);
+        IntakeMotor.setDirection(DcMotorSimple.Direction.REVERSE);
         IntakeMotor.setMode(DcMotorEx.RunMode.RUN_WITHOUT_ENCODER);
         IntakeMotor.setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior.BRAKE);
 
@@ -30,7 +30,7 @@ public class Intake {
         IntakeMotor.setPower(intakePower);
     }
     public void runServoB(){
-        IntakeServo1.setPower(-1.0);
+        IntakeServo1.setPower(1.0);
     }
     public void runTransfer() {
         IntakeServo1.setPower(1.0);
