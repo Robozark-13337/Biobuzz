@@ -31,11 +31,11 @@ public class MeepMeepTesting {
         final Vector2d SHOOTY_2 = new Vector2d(58, 10);
         final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
 
-        // Declare our first bot
+        // Declare our first bot with smooth, non-violent velocity & acceleration constraints
         RoadRunnerBotEntity myFirstBot = new DefaultBotBuilder(meepMeep)
                 // We set this bot to be blue
                 .setColorScheme(new ColorSchemeBlueDark())
-                .setConstraints(100, 60, Math.toRadians(180), Math.toRadians(180), 15)
+                .setConstraints(50, 35, Math.toRadians(140), Math.toRadians(140), 15)
                 .setDimensions(18, 18) // width, height in inches
                 .build();
 
@@ -75,7 +75,7 @@ public class MeepMeepTesting {
 
         try {
             meepMeep.setBackground(ImageIO.read(Objects.requireNonNull(
-                    MeepMeepTesting.class.getResourceAsStream("/BIOBUZZMAP.png")
+                    MeepMeepTesting.class.getResourceAsStream("/BIOBUZZMAP.PNG")
             )));
         } catch (IOException e) {
             e.printStackTrace();
