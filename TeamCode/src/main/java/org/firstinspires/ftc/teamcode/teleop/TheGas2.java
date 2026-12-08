@@ -13,6 +13,7 @@ import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.MecanumDriveRR;
 import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.mechanisms.LimeLight;
 import org.firstinspires.ftc.teamcode.mechanisms.Shooter;
 
 @Config
@@ -50,6 +51,10 @@ public class TheGas2 extends LinearOpMode {
             boolean isIdle = false;
             waitForStart();
             MecanumDriveRR drive = new MecanumDriveRR(hardwareMap, mappedStartPose);
+            double tagX = 0;
+            double tagArea = 0;
+            boolean hasTarget = false;
+            LimeLight.HiveGroup hiveGroup = LimeLight.HiveGroup.UNKNOWN;
 
             while (opModeIsActive()) {
 
@@ -77,39 +82,23 @@ public class TheGas2 extends LinearOpMode {
 
                 /* ================= SAFE VISION ================= */
 
-                double tagArea = 0;
-                double tagX = 0;
-                boolean hasTarget = false;
                 //Update tags
                 if (robot.limelight != null) {
                     robot.limelight.getAprilTags();
-                }
 
-//            if (robot.limelight != null && robot.limelight.hasValidTarget()) {
-//                if (robot.limelight.getTagID() == Robot.TARGET_TAG){
-//                    robot.flightRecorder.addData("Tag", robot.limelight.getTagID());
-//                    tagArea = robot.limelight.getTagArea();
-//                    tagX = robot.limelight.getTagLocationX();
-//
-//                    hasTarget = true;
-//                }
-//            }
-
-                if (robot.limelight != null && robot.limelight.hasValidTarget()) {
-                    if (robot.limelight.getTagID() == 36 || robot.limelight.getTagID() == 38){
-                        robot.flightRecorder.addData("Tag", robot.limelight.getTagID());
-                        tagArea = robot.limelight.getTagArea();
-                        tagX = robot.limelight.getTagLocationX();
-
+                    if (robot.limelight.hasValidTarget()) {
+                        hiveGroup = robot.limelight.getHiveGroup(); // Hive location
+                        tagX = robot.limelight.getTagLocationX();   // Target horizontal offset
+                        tagArea = robot.limelight.getTagArea();     // Target area
                         hasTarget = true;
+                    } else {
+                        hiveGroup = LimeLight.HiveGroup.UNKNOWN;
+                        hasTarget = false;
                     }
                 }
 
-
-
                 // Always call shooter.periodic and turret update so they can handle lost/seen targets
                 robot.turret.updateFieldCentric(drive, GOAL);
-
 
                 /* ================= TUNE SHOOTER ================= */
 
@@ -202,6 +191,9 @@ public class TheGas2 extends LinearOpMode {
                 robot.flightRecorder.addData("Pose", robot.limelight.tagPose);
                 robot.flightRecorder.addData("Y", robot.limelight.getTagLocationY());
                 robot.flightRecorder.addData("Ready Velocity", Robot.SHOOTER_READY_VELOCITY);
+                robot.flightRecorder.addData("Hive Group", hasTarget ? hiveGroup.toString() : "None");
+
+
                 robot.flightRecorder.update();
             }
         } finally {

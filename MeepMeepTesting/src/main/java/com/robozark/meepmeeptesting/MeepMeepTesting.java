@@ -16,14 +16,17 @@ public class MeepMeepTesting {
     public static void main(String[] args) {
         MeepMeep meepMeep = new MeepMeep(700);
 
+        double GOAL_HEADING = Math.toRadians(135);
+        final Vector2d GOAL = new Vector2d(-20, 22);
         final Vector2d PIVOT_1 = new Vector2d(-35, 47);
-        final Vector2d PIVOT_2 = new Vector2d(25, 36);
+        final Vector2d PIVOT_2 = new Vector2d(25, 40);
         final Vector2d PIVOT_3 = new Vector2d(45, 15);
-        final Vector2d PARK_2 = new Vector2d(28, 61);
-
+        final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
+        final Vector2d PARK_2 = new Vector2d(45, 61);
+        final Vector2d PARK_1 = new Vector2d(-34, 30);
         final Vector2d COLLECT_1 = new Vector2d(-61, 60);
         final Vector2d COLLECT_2 = new Vector2d(-61, 45);
-        final Vector2d COLLECT_3 = new Vector2d(68.5, 23);
+        final Vector2d COLLECT_3 = new Vector2d(60, 23);
         final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
         final Vector2d SHOOTY_2 = new Vector2d(58, 10);
         final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));

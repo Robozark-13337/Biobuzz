@@ -18,6 +18,14 @@ public class LimeLight {
     public Limelight3A vision;
     private LLResult result;
 
+    public enum HiveGroup {
+        RED_OPPOSITE_AUDIENCE, // AprilTag IDs 30, 31, 32, 33
+        RED_AUDIENCE_SIDE,     // AprilTag IDs 34, 35, 36, 37
+        BLUE_AUDIENCE_SIDE,    // AprilTag IDs 38, 39, 40, 41
+        BLUE_OPPOSITE_AUDIENCE,// AprilTag IDs 42, 43, 44, 45
+        UNKNOWN
+    }
+
     //Store the information of the april tag we are tracking
     private int tagID;
     private double tagLocationX, tagLocationY, tagDistance;
@@ -26,10 +34,6 @@ public class LimeLight {
     public Pose3D tagPose = new Pose3D(
             new Position(DistanceUnit.INCH,0,0,0,0),
             new YawPitchRollAngles(AngleUnit.DEGREES,0,0,0,0));
-    public int getTagID()
-    {
-        return tagID;
-    }
 
     double targetOffsetAngle_Vertical;
     double limelightMountAngleDegrees;
@@ -37,6 +41,11 @@ public class LimeLight {
     double goalHeightInches;
     double angleToGoalDegrees;
     double angleToGoalRadians;
+
+    public int getTagID()
+    {
+        return tagID;
+    }
 
     public double getTagLocationX()
     {
@@ -51,6 +60,19 @@ public class LimeLight {
         return tagDistance;
     }
     public double getTagArea() {return tagLocationArea;}
+
+    public HiveGroup getHiveGroup() {
+        return getHiveGroupForTag(tagID);
+    }
+
+    public static HiveGroup getHiveGroupForTag(int id) {
+        if (id >= 30 && id <= 33) return HiveGroup.RED_OPPOSITE_AUDIENCE;
+        if (id >= 34 && id <= 37) return HiveGroup.RED_AUDIENCE_SIDE;
+        if (id >= 38 && id <= 41) return HiveGroup.BLUE_AUDIENCE_SIDE;
+        if (id >= 42 && id <= 45) return HiveGroup.BLUE_OPPOSITE_AUDIENCE;
+        return HiveGroup.UNKNOWN;
+    }
+
     public LimeLight(Limelight3A vision)
     {
         this.vision = vision;
@@ -97,22 +119,61 @@ public class LimeLight {
         return result != null && result.isValid() && !result.getFiducialResults().isEmpty();
     }
 
+    /**
+     * Updates AprilTag detection data.
+     * Selects the AprilTag with the GREATEST vertical angle (targetYDegrees),
+     * which corresponds to the ACTIVE Hive cell.
+     */
     public void getAprilTags()
     {
         result = vision.getLatestResult();
-        if (result == null) { clearFoundAprilTag(); return; }
-
+        if (result == null || !result.isValid()) {
+            clearFoundAprilTag();
+            return;
+        }
 
         List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
+        if (fiducials.isEmpty()) {
+            clearFoundAprilTag();
+            return;
+        }
+
+        // Find the AprilTag with the greatest vertical angle (targetYDegrees)
+        LLResultTypes.FiducialResult activeFiducial = null;
+        double maxTargetY = -Double.MAX_VALUE;
+
+        // First pass: search among Hive AprilTags (IDs 30 to 45)
         for (LLResultTypes.FiducialResult fiducial : fiducials) {
-            tagID = fiducial.getFiducialId();
-            tagLocationX = fiducial.getTargetXDegrees();
-            tagLocationY = fiducial.getTargetYDegrees();
-            tagLocationWidth = fiducial.getTargetXPixels();
-            tagLocationHeight = fiducial.getTargetYPixels();
-            tagLocationArea = fiducial.getTargetArea();
+            int id = fiducial.getFiducialId();
+            if (id >= 30 && id <= 45) {
+                double targetY = fiducial.getTargetYDegrees();
+                if (targetY > maxTargetY) {
+                    maxTargetY = targetY;
+                    activeFiducial = fiducial;
+                }
+            }
+        }
+
+        // Fallback: if no tag in range 30-45 was detected, select the tag with highest angle among all detected tags
+        if (activeFiducial == null) {
+            for (LLResultTypes.FiducialResult fiducial : fiducials) {
+                double targetY = fiducial.getTargetYDegrees();
+                if (targetY > maxTargetY) {
+                    maxTargetY = targetY;
+                    activeFiducial = fiducial;
+                }
+            }
+        }
+
+        if (activeFiducial != null) {
+            tagID = activeFiducial.getFiducialId();
+            tagLocationX = activeFiducial.getTargetXDegrees();
+            tagLocationY = activeFiducial.getTargetYDegrees();
+            tagLocationWidth = activeFiducial.getTargetXPixels();
+            tagLocationHeight = activeFiducial.getTargetYPixels();
+            tagLocationArea = activeFiducial.getTargetArea();
             angleToGoal = Math.toRadians(0 + tagLocationY);
-            tagPose = fiducial.getRobotPoseTargetSpace();
+            tagPose = activeFiducial.getRobotPoseTargetSpace();
             tagDistance = tagPose.getPosition().toUnit(DistanceUnit.INCH).z;
 
             targetOffsetAngle_Vertical = tagLocationY;
@@ -126,9 +187,10 @@ public class LimeLight {
             // distance from the target to the floor
             goalHeightInches = 60.0;
 
-            double angleToGoalDegrees = limelightMountAngleDegrees + targetOffsetAngle_Vertical;
-            angleToGoalDegrees = Math.toDegrees(Math.atan2(goalHeightInches - limelightLensHeightInches, tagDistance));
+            angleToGoalDegrees = limelightMountAngleDegrees + targetOffsetAngle_Vertical;
+            angleToGoalRadians = Math.toRadians(angleToGoalDegrees);
+        } else {
+            clearFoundAprilTag();
         }
-
     }
 }
