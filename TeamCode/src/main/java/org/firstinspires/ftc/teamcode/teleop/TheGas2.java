@@ -72,6 +72,8 @@ public class TheGas2 extends LinearOpMode {
                 boolean shootDynamic = gamepad2.b || gamepad1.b;
                 boolean intakeIn     = gamepad1.right_bumper || gamepad2.right_bumper;
                 boolean intakeOut    = gamepad1.left_bumper  || gamepad2.left_bumper;
+                boolean pushBackUp   = gamepad1.y || gamepad2.y;
+                boolean pushBackDown = gamepad1.x || gamepad2.x;
 
                 /* ================= SAFE VISION ================= */
 
@@ -125,6 +127,13 @@ public class TheGas2 extends LinearOpMode {
                     robot.turret.returnToHome();
                 }
 
+                if (pushBackUp) {
+                    robot.intake.pushBackUp();
+                }
+
+                if (pushBackDown) {
+                    robot.intake.pushBackDown();
+                }
 
                 /* ================= STATE TRANSITIONS ================= */
                 if (shootFixed) {

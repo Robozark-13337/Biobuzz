@@ -31,6 +31,13 @@ public class LimeLight {
         return tagID;
     }
 
+    double targetOffsetAngle_Vertical;
+    double limelightMountAngleDegrees;
+    double limelightLensHeightInches;
+    double goalHeightInches;
+    double angleToGoalDegrees;
+    double angleToGoalRadians;
+
     public double getTagLocationX()
     {
         return tagLocationX;
@@ -95,6 +102,7 @@ public class LimeLight {
         result = vision.getLatestResult();
         if (result == null) { clearFoundAprilTag(); return; }
 
+
         List<LLResultTypes.FiducialResult> fiducials = result.getFiducialResults();
         for (LLResultTypes.FiducialResult fiducial : fiducials) {
             tagID = fiducial.getFiducialId();
@@ -106,6 +114,20 @@ public class LimeLight {
             angleToGoal = Math.toRadians(0 + tagLocationY);
             tagPose = fiducial.getRobotPoseTargetSpace();
             tagDistance = tagPose.getPosition().toUnit(DistanceUnit.INCH).z;
+
+            targetOffsetAngle_Vertical = tagLocationY;
+
+            // how many degrees back is your limelight rotated from perfectly vertical?
+            limelightMountAngleDegrees = 25.0;
+
+            // distance from the center of the Limelight lens to the floor
+            limelightLensHeightInches = 20.0;
+
+            // distance from the target to the floor
+            goalHeightInches = 60.0;
+
+            double angleToGoalDegrees = limelightMountAngleDegrees + targetOffsetAngle_Vertical;
+            angleToGoalDegrees = Math.toDegrees(Math.atan2(goalHeightInches - limelightLensHeightInches, tagDistance));
         }
 
     }

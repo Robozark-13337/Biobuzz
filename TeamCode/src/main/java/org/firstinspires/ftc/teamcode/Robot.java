@@ -28,7 +28,10 @@ public class Robot{
     public static double SHOOTER_READY_VELOCITY = 1100;
     public static double LATCH_OPEN = 0.8;
     public static double LATCH_CLOSED = 0.3;
-//
+    public static double Push_Back_Up = 1;
+    public static double Push_Back_Down = 0;
+
+
     public FtcDashboard dashboard;
     public Telemetry dashboardTelemetry;
 

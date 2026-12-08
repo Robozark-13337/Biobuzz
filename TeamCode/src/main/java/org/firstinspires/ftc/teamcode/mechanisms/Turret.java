@@ -21,7 +21,7 @@ public class Turret {
     public static double kP = 0.006;
     public static double kD = 0.00001;
     public static double kF = 0.01;      // Feedforward (helps overcome friction)
-    public static double MAX_AUTO_POWER = 0.6;
+    public static double MAX_AUTO_POWER = 0.8;
     public static double DEADZONE_DEG = 0.5;
 
     // ---- Soft Limits (300 Degrees Total: -150° Left to +150° Right) ----
