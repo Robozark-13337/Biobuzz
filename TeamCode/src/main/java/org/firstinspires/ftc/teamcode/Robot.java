@@ -27,7 +27,7 @@ public class Robot{
     public static int TARGET_TAG = 36;
     public static double SHOOTER_READY_VELOCITY = 1100;
     public static double LATCH_OPEN = 0.8;
-    public static double LATCH_CLOSED = .9;
+    public static double LATCH_CLOSED = 0.3;
 //
     public FtcDashboard dashboard;
     public Telemetry dashboardTelemetry;
