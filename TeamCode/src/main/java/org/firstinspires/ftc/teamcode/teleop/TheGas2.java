@@ -55,9 +55,9 @@ public class TheGas2 extends LinearOpMode {
 
                 /* ================= DRIVE ================= */
 
-                double forward = gamepad1.left_stick_y;  // Forward/back (inverted Y for FTC gamepad)
+                double forward = -gamepad1.left_stick_y;  // Forward/back (inverted Y for FTC gamepad)
                 double strafe  =  gamepad1.left_stick_x;   // Left/right
-                double rotate  = -gamepad1.right_stick_x;  // Turn
+                double rotate  =  gamepad1.right_stick_x;  // Turn
                 double speed   = (0.3 + (0.7 * gamepad1.right_trigger));
 
                 robot.mecanumTeleop.Drive(strafe, forward, rotate, speed);

@@ -13,8 +13,10 @@ public class MecanumTeleop {
         rightFront = hw.get(DcMotorEx.class, "rightFront");
         rightBack  = hw.get(DcMotorEx.class, "rightBack");
 
-        rightFront.setDirection(DcMotor.Direction.REVERSE);
-        rightBack.setDirection(DcMotor.Direction.REVERSE);
+        leftFront.setDirection(DcMotor.Direction.REVERSE);
+        leftBack.setDirection(DcMotor.Direction.REVERSE);
+        rightFront.setDirection(DcMotor.Direction.FORWARD);
+        rightBack.setDirection(DcMotor.Direction.FORWARD);
 
         DcMotorEx[] motors = {leftFront, leftBack, rightFront, rightBack};
         for (DcMotorEx m : motors) {
@@ -26,7 +28,7 @@ public class MecanumTeleop {
 
     public void Drive(double leftX, double leftY, double rightX, double speed){
         double y = leftY;
-        double x = -leftX;
+        double x = leftX;
         double rx = rightX;
 
         // Calculate motor power (Standard Mecanum Kinematics)
