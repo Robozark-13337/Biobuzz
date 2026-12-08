@@ -26,8 +26,8 @@ public class Robot{
 
     public static int TARGET_TAG = 36;
     public static double SHOOTER_READY_VELOCITY = 1100;
-    public static double LATCH_OPEN = 0.5;
-    public static double LATCH_CLOSED = 0.2;
+    public static double LATCH_OPEN = 0;
+    public static double LATCH_CLOSED = 0.3;
     public static double Push_Back_Up = 1;
     public static double Push_Back_Down = 0;
 
