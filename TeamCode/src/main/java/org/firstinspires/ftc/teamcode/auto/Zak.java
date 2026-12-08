@@ -16,7 +16,7 @@ import java.lang.Math;
 @Autonomous(name = "Zak", group = "Auto")
 public class Zak extends LinearOpMode {
     double GOAL_HEADING = Math.toRadians(135);
-    final Vector2d GOAL = new Vector2d(-20, 22);
+    final Vector2d GOAL = new Vector2d(-20, Robot.alliance == Robot.Alliance.RED ? 22 : -22);
     final Vector2d PIVOT_1 = new Vector2d(-35, 47);
     final Vector2d PIVOT_2 = new Vector2d(25, 40);
     final Vector2d PIVOT_3 = new Vector2d(45, 15);
@@ -67,47 +67,43 @@ public class Zak extends LinearOpMode {
         TrajectoryActionBuilder tab = drive.actionBuilder(startPose, poseMap)
                 // Preload score
                 .afterTime(0, autoActions.shooterIdle())
-//                  .setTangent(Math.toRadians(315))
                 .afterTime(0, autoActions.fire(1100))
-                .afterTime(3, autoActions.stopShooter())
-                .waitSeconds(3)
+                .afterTime(1.5, autoActions.stopShooter())
+                .waitSeconds(1.5)
 
-                // 1. Intake Run: Turn on intake, drive through COLLECT_1 & COLLECT_2 facing 90° (up)
+                // 1. Intake Run: Turn on intake, drive through COLLECT_1 & COLLECT_2 (South 270° tangent)
                 .afterTime(0, autoActions.intake())
                 .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(50.0))
-                .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))
+                .splineTo(COLLECT_2, Math.toRadians(270), new TranslationalVelConstraint(30.0))
                 .afterTime(0, autoActions.stopIntake())
 
-                // 2. Smooth Pivoting: Match start/end tangents across waypoints to prevent deceleration loops
+                // 2. Smooth Pivoting: Match start/end tangents across waypoints
                 .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(0))
                 .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(330))
                 .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(270))
 
-                // 3. Drive to Scoring Position with smooth acceleration profile on rotation
+                // 3. Drive to Scoring Position
                 .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
                 // SHOOT 2
                 .afterTime(0, autoActions.shooterIdle())
-//                .setTangent(Math.toRadians(315))
                 .afterTime(0, autoActions.fire(1100))
-                .afterTime(3, autoActions.stopShooter())
-                .waitSeconds(3)
+                .afterTime(1.5, autoActions.stopShooter())
+                .waitSeconds(1.5)
 
-                // 4. Collect 3: Turn on intake, drive East along (46.5, 23) -> (68.5, 23) facing East (0°)
+                // 4. Collect 3: Strafe East to COLLECT_3 and back
                 .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(135))
                 .afterTime(0, autoActions.intake())
-                .setTangent(0)
-                .splineTo(COLLECT_3, Math.toRadians(0))
-                .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(0))
+                .strafeTo(COLLECT_3)
+                .strafeTo(COLLECT_3_PREP)
                 .afterTime(0, autoActions.stopIntake())
 
                 // 5. Return: retrace back West facing (180°) to SHOOTY_2
                 .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(45))
                 // SHOOT 3
                 .afterTime(0, autoActions.shooterIdle())
-//                .setTangent(Math.toRadians(315))
                 .afterTime(0, autoActions.fire(1100))
-                .afterTime(3, autoActions.stopShooter())
-                .waitSeconds(3)
+                .afterTime(1.5, autoActions.stopShooter())
+                .waitSeconds(1.5)
 
                 // 6. Parking Run
                 .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(90)), Math.toRadians(90))
@@ -132,7 +128,6 @@ public class Zak extends LinearOpMode {
 ;
 
         /* ---------------- RUN AUTO ---------------- */
-// In THINGALING.java, change your runBlocking to:
         Actions.runBlocking(
                 new RaceAction( // Ends when the first action (the driving) finishes
                         new SequentialAction(tab.build()),
