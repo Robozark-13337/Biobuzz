@@ -43,14 +43,14 @@ public class MeepMeepTesting {
         myFirstBot.runAction(
                 myFirstBot.getDrive().actionBuilder(startPose)
                         .waitSeconds(3)
-                        // 1. Intake Run: Use .splineTo to drive forward to COLLECT_1 & COLLECT_2 facing 90° (up)
-                        .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(50.0))
-                        .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))
+                        // 1. Intake Run: Drive up to COLLECT_1 facing 90° (up), then move down to COLLECT_2 holding 90° heading
+                        .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(30.0))
+                        .splineToConstantHeading(COLLECT_2, Math.toRadians(270), new TranslationalVelConstraint(50.0))
 
-                        // 2. Smooth Pivoting: Match start/end tangents across waypoints to prevent deceleration loops
-                        .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(0))
-                        .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(330))
-                        .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(270))
+                        // 2. Fast & Smooth Pivoting: Sprints across field to PIVOT_1 at 80 in/s to save time
+                        .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(0), new TranslationalVelConstraint(80.0))
+                        .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(330), new TranslationalVelConstraint( 100.0))
+                        .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(270), new TranslationalVelConstraint( 60.0))
 
                         // 3. Drive to Scoring Position with smooth acceleration profile on rotation
                         .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
