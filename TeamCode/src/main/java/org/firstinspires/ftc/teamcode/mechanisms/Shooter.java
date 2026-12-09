@@ -36,7 +36,8 @@ public class Shooter {
 
     private final DcMotorEx left, right;
     private final VoltageSensor battery;
-    private final PIDController pid = new PIDController();
+    private final PIDController leftPid = new PIDController();
+    private final PIDController rightPid = new PIDController();
     private final InterpLUT distToVelo;
 
     private final Robot robot;
@@ -80,6 +81,8 @@ public class Shooter {
             case RAW:
                 left.setPower(targetPower);
                 right.setPower(targetPower);
+                leftPid.reset();
+                rightPid.reset();
                 break;
 
             case FIXED:
@@ -103,51 +106,35 @@ public class Shooter {
         }
     }
 
-    // Old
-//    private void applyVelocity(double target) {
-//        double measured = right.getVelocity();
-//        robot.flightRecorder.addData("Measured", measured);
-//        robot.flightRecorder.addData("Target", target);
-//
-//        // Feedforward handles the bulk of the power based on battery voltage
-//        double ff = kV * target * (13.0 / battery.getVoltage());
-//
-//        // PID handles the correction
-//        double feedback = pid.calculate(measured, target);
-//
-//        double power = ff + feedback;
-////        robot.dashboardTelemetry.addData("Power", power);
-////        robot.dashboardTelemetry.update();
-//        left.setPower(Range.clip(power, -1, 1));
-//        right.setPower(Range.clip(power, -1, 1));
-//    }
-
-    //New Gemini Code?
     private void applyVelocity(double target) {
-        double measured = right.getVelocity();
-        robot.flightRecorder.addData("Measured", measured);
+        double leftMeasured = left.getVelocity();
+        double rightMeasured = right.getVelocity();
+
+        robot.flightRecorder.addData("Left Measured", leftMeasured);
+        robot.flightRecorder.addData("Right Measured", rightMeasured);
         robot.flightRecorder.addData("Target", target);
 
         // Feedforward handles the bulk of the power based on battery voltage
         double ff = kV * target * (13.0 / battery.getVoltage());
 
-        // PID handles the correction
-        double feedback = pid.calculate(measured, target);
+        // Independent PID calculations for left and right flywheels
+        double leftFeedback = leftPid.calculate(leftMeasured, target);
+        double rightFeedback = rightPid.calculate(rightMeasured, target);
 
-        double power = ff + feedback;
+        double leftPower = ff + leftFeedback;
+        double rightPower = ff + rightFeedback;
 
         // Clip between 0 and 1 to prevent aggressive reverse-braking.
-        // (Change to -1 and 0 if your motors need negative power to shoot)
-        left.setPower(Range.clip(power, 0, 1));
-        right.setPower(Range.clip(power, 0, 1));
+        left.setPower(Range.clip(leftPower, 0, 1));
+        right.setPower(Range.clip(rightPower, 0, 1));
     }
     public void setRaw(double p) { mode = Mode.RAW; targetPower = p; }
     public void setMode(Mode m) { mode = m; }
     public void setIdle() { mode = Mode.FIXED; targetVelocity = IDLE_VELO; }
 
     public boolean isAtTargetVelocity() {
-        // Use Absolute value because target and measured are negative
-        return Math.abs(targetVelocity - right.getVelocity()) < VELO_TOL;
+        return Math.abs(targetVelocity - left.getVelocity()) < VELO_TOL &&
+               Math.abs(targetVelocity - right.getVelocity()) < VELO_TOL;
     }
 
     public void setTargetVelocity(double v) {
@@ -218,8 +205,16 @@ public class Shooter {
         }
     }
 
-    public double getVelocity(){
+    public double getLeftVelocity() {
         return left.getVelocity();
+    }
+
+    public double getRightVelocity() {
+        return right.getVelocity();
+    }
+
+    public double getVelocity() {
+        return (left.getVelocity() + right.getVelocity()) / 2.0;
     }
 
 //    private static class InterpLUT {

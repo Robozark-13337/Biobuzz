@@ -10,6 +10,8 @@ import org.firstinspires.ftc.robotcore.external.navigation.Pose3D;
 import org.firstinspires.ftc.robotcore.external.navigation.Position;
 import org.firstinspires.ftc.robotcore.external.navigation.YawPitchRollAngles;
 
+import org.firstinspires.ftc.teamcode.Robot;
+
 import java.util.List;
 
 public class LimeLight {
@@ -120,11 +122,17 @@ public class LimeLight {
     }
 
     /**
-     * Updates AprilTag detection data.
+     * Updates AprilTag detection data for the current active alliance.
      * Selects the AprilTag with the GREATEST vertical angle (targetYDegrees),
-     * which corresponds to the ACTIVE Hive cell.
+     * which corresponds to the ACTIVE Hive cell, while strictly ignoring
+     * the opposing alliance's Hives.
      */
     public void getAprilTags()
+    {
+        getAprilTags(Robot.alliance);
+    }
+
+    public void getAprilTags(Robot.Alliance alliance)
     {
         result = vision.getLatestResult();
         if (result == null || !result.isValid()) {
@@ -138,25 +146,19 @@ public class LimeLight {
             return;
         }
 
-        // Find the AprilTag with the greatest vertical angle (targetYDegrees)
+        // Active alliance AprilTag ID ranges:
+        // RED Alliance Hives: IDs 30 to 37 (30-33 RED_OPPOSITE_AUDIENCE, 34-37 RED_AUDIENCE_SIDE)
+        // BLUE Alliance Hives: IDs 38 to 45 (38-41 BLUE_AUDIENCE_SIDE, 42-45 BLUE_OPPOSITE_AUDIENCE)
+        int minHiveTag = (alliance == Robot.Alliance.RED) ? 30 : 38;
+        int maxHiveTag = (alliance == Robot.Alliance.RED) ? 37 : 45;
+
+        // Find the AprilTag with the greatest vertical angle (targetYDegrees) among active alliance Hives
         LLResultTypes.FiducialResult activeFiducial = null;
         double maxTargetY = -Double.MAX_VALUE;
 
-        // First pass: search among Hive AprilTags (IDs 30 to 45)
         for (LLResultTypes.FiducialResult fiducial : fiducials) {
             int id = fiducial.getFiducialId();
-            if (id >= 30 && id <= 45) {
-                double targetY = fiducial.getTargetYDegrees();
-                if (targetY > maxTargetY) {
-                    maxTargetY = targetY;
-                    activeFiducial = fiducial;
-                }
-            }
-        }
-
-        // Fallback: if no tag in range 30-45 was detected, select the tag with highest angle among all detected tags
-        if (activeFiducial == null) {
-            for (LLResultTypes.FiducialResult fiducial : fiducials) {
+            if (id >= minHiveTag && id <= maxHiveTag) {
                 double targetY = fiducial.getTargetYDegrees();
                 if (targetY > maxTargetY) {
                     maxTargetY = targetY;
@@ -174,7 +176,7 @@ public class LimeLight {
             tagLocationArea = activeFiducial.getTargetArea();
             angleToGoal = Math.toRadians(0 + tagLocationY);
             tagPose = activeFiducial.getRobotPoseTargetSpace();
-            tagDistance = tagPose.getPosition().toUnit(DistanceUnit.INCH).z;
+//            tagDistance = tagPose.getPosition().toUnit(DistanceUnit.INCH).z;
 
             targetOffsetAngle_Vertical = tagLocationY;
 
@@ -189,6 +191,10 @@ public class LimeLight {
 
             angleToGoalDegrees = limelightMountAngleDegrees + targetOffsetAngle_Vertical;
             angleToGoalRadians = Math.toRadians(angleToGoalDegrees);
+            tagDistance = (goalHeightInches - limelightLensHeightInches) / Math.tan(angleToGoalRadians);
+
+
+
         } else {
             clearFoundAprilTag();
         }

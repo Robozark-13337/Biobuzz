@@ -25,7 +25,10 @@ public class TheGas2 extends LinearOpMode {
 
         Robot robot = Robot.get().Init(Robot.Mode.TELEOP, hardwareMap, telemetry);
 
-        final Vector2d GOAL = new Vector2d(-16, -16);
+        final Vector2d Blue_Audience = new Vector2d(-16, 10);
+        final Vector2d Blue_Opposite = new Vector2d(16, 10);
+        final Vector2d Red_Audience = new Vector2d(-16, -10);
+        final Vector2d Red_Opposite = new Vector2d(16, -16);
         final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
 
 
@@ -60,9 +63,9 @@ public class TheGas2 extends LinearOpMode {
 
                 /* ================= DRIVE ================= */
 
-                double forward = -gamepad1.right_stick_y; // Right stick Y: Forward/back
-                double strafe  =  gamepad1.right_stick_x; // Right stick X: Left/right strafe
-                double rotate  =  gamepad1.left_stick_x;  // Left stick X: Turn
+                double forward = -gamepad1.left_stick_y; // Right stick Y: Forward/back
+                double strafe  =  gamepad1.left_stick_x; // Right stick X: Left/right strafe
+                double rotate  =  gamepad1.right_stick_x;  // Left stick X: Turn
                 double speed   = (0.6 + (0.4 * gamepad1.right_trigger)); // Faster base speed (60% to 100%)
 
                 robot.mecanumTeleop.Drive(strafe, forward, rotate, speed);
@@ -97,9 +100,15 @@ public class TheGas2 extends LinearOpMode {
                     }
                 }
 
-                // Always call shooter.periodic and turret update so they can handle lost/seen targets
-                robot.turret.updateFieldCentric(drive, GOAL);
+                // Always use field-centric turret tracking with the active goal detected by Limelight
+                Vector2d activeGoal;
+                if (Robot.alliance == Robot.Alliance.RED) {
+                    activeGoal = (hiveGroup == LimeLight.HiveGroup.RED_OPPOSITE_AUDIENCE) ? Red_Opposite : Red_Audience;
+                } else {
+                    activeGoal = (hiveGroup == LimeLight.HiveGroup.BLUE_OPPOSITE_AUDIENCE) ? Blue_Opposite : Blue_Audience;
+                }
 
+                robot.turret.updateFieldCentric(drive, activeGoal);
                 /* ================= TUNE SHOOTER ================= */
 
                 if (gamepad1.dpadUpWasPressed() || gamepad2.dpadUpWasPressed()) {
@@ -112,9 +121,6 @@ public class TheGas2 extends LinearOpMode {
                     isIdle = !isIdle;
                 }
 
-                if (gamepad1.x){
-                    robot.turret.returnToHome();
-                }
 
                 if (pushBackUp) {
                     robot.intake.pushBackUp();

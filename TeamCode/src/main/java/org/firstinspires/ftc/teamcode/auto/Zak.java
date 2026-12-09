@@ -4,7 +4,6 @@ import com.acmerobotics.dashboard.config.Config;
 import com.acmerobotics.roadrunner.*;
 import com.acmerobotics.roadrunner.ftc.Actions;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
-import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 
 import org.firstinspires.ftc.teamcode.MecanumDriveRR;
@@ -17,19 +16,22 @@ import java.lang.Math;
 public class Zak extends LinearOpMode {
     double GOAL_HEADING = Math.toRadians(135);
     final Vector2d GOAL = new Vector2d(-20, 22);
+
     final Vector2d PIVOT_1 = new Vector2d(-35, 47);
     final Vector2d PIVOT_2 = new Vector2d(25, 40);
     final Vector2d PIVOT_3 = new Vector2d(45, 15);
+
     final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
     final Vector2d PARK_2 = new Vector2d(45, 61);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
+
     final Vector2d COLLECT_1 = new Vector2d(-61, 60);
     final Vector2d COLLECT_2 = new Vector2d(-61, 45);
-    final Vector2d COLLECT_3 = new Vector2d(60, 23);
     final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
+    final Vector2d COLLECT_3 = new Vector2d(60, 23);
     final Vector2d SHOOTY_2 = new Vector2d(58, 10);
-    final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
 
+    final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
 
     PoseMap poseMap = Robot.alliance == Robot.Alliance.RED
             ? (pose -> pose)
@@ -47,112 +49,73 @@ public class Zak extends LinearOpMode {
             -startPose.heading.toDouble()
     );
 
-    /* ---------------- ACTIONS ---------------- */
+    private Action shootSequence(AutoActions autoActions) {
+        return new SequentialAction(
+                autoActions.shooterIdle(),
+                autoActions.fire(1100),
+                new SleepAction(3.0),
+                autoActions.stopShooter()
+        );
+    }
 
     @Override
     public void runOpMode() {
-
-        /* ---------------- INIT ---------------- */
         Robot robot = Robot.get().Init(Robot.Mode.AUTO, hardwareMap, telemetry);
-
         AutoActions autoActions = new AutoActions(robot);
-
         MecanumDriveRR drive = new MecanumDriveRR(hardwareMap, mappedStartPose);
 
-        /* ---------------- TRAJECTORIES ---------------- */
         waitForStart();
-
         if (isStopRequested()) return;
 
         TrajectoryActionBuilder tab = drive.actionBuilder(startPose, poseMap)
                 // Preload score
-                .afterTime(0, autoActions.shooterIdle())
-//                  .setTangent(Math.toRadians(315))
-                .afterTime(0, autoActions.fire(1100))
-                .afterTime(3, autoActions.stopShooter())
-                .waitSeconds(3)
+                .stopAndAdd(shootSequence(autoActions))
 
-                // 1. Intake Run: Turn on intake, drive through COLLECT_1 & COLLECT_2 facing 90° (up)
-                .afterTime(0, autoActions.intake())
+                // 1. Intake Run: Turn on intake, drive through COLLECT_1 & COLLECT_2
+                .stopAndAdd(autoActions.intake())
                 .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(50.0))
                 .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))
-                .afterTime(3, autoActions.stopIntake())
+                .stopAndAdd(new SleepAction(1.0))
+                .stopAndAdd(autoActions.stopIntake())
 
-                // 2. Smooth Pivoting: Match start/end tangents across waypoints to prevent deceleration loops
-                .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(0))
-                .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(330))
-                .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(270))
+                // 2. Smooth Pivoting across field
+                .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(15))
+                .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(345))
+                .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(285))
 
-                // 3. Drive to Scoring Position with smooth acceleration profile on rotation
-                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
-                // SHOOT 2
-                .afterTime(0, autoActions.shooterIdle())
-//                .setTangent(Math.toRadians(315))
-                .afterTime(0, autoActions.fire(1100))
-                .afterTime(3, autoActions.stopShooter())
-                .waitSeconds(3)
+                // 3. Drive to SHOOTY_2 and shoot
+                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(225))
+                .stopAndAdd(shootSequence(autoActions))
 
-                // 4. Collect 3: Turn on intake, drive East along (46.5, 23) -> (68.5, 23) facing East (0°)
+                // 4. Collect 3: Move to prep pose, intake straight East to COLLECT_3, then back to prep
                 .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(135))
-                .afterTime(0, autoActions.intake())
-                .setTangent(0)
-                .splineTo(COLLECT_3, Math.toRadians(0))
-                .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(0))
-                .afterTime(3, autoActions.stopIntake())
+                .stopAndAdd(autoActions.intake())
+                .lineToX(COLLECT_3.x)
+                .lineToX(COLLECT_3_PREP.x)
+                .stopAndAdd(autoActions.stopIntake())
 
-                // 5. Return: retrace back West facing (180°) to SHOOTY_2
-                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(45))
-                // SHOOT 3
-                .afterTime(0, autoActions.shooterIdle())
-//                .setTangent(Math.toRadians(315))
-                .afterTime(0, autoActions.fire(1100))
-                .afterTime(3, autoActions.stopShooter())
-                .waitSeconds(3)
+                // 5. Return to SHOOTY_2 and shoot
+                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(225))
+                .stopAndAdd(shootSequence(autoActions))
 
                 // 6. Parking Run
-                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(90)), Math.toRadians(90))
+                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(90)), Math.toRadians(90));
 
-
-//                .afterTime(0, autoActions.intake())
-//                .setTangent(Math.toRadians(0))
-//                .splineTo(new Vector2d(-61,56), Math.toRadians(90))
-//                .stopAndAdd(new ParallelAction(
-//                        autoActions.intake(),
-//                        new SleepAction(2)
-//                ))
-//                .afterTime(0, autoActions.stopIntake())
-
-                //Park
-//                .splineTo(new Vector2d(-30,50), Math.toRadians(0))
-//                .splineToLinearHeading(new Pose2d(new Vector2d(65,10), Math.toRadians(180)), -1)
-//                .afterTime(0, autoActions.fire(1100))
-//                .afterTime(3, autoActions.stopShooter())
-//                .waitSeconds(3)
-//                .lineToX(30)
-;
-
-        /* ---------------- RUN AUTO ---------------- */
-// In THINGALING.java, change your runBlocking to:
         Actions.runBlocking(
-                new RaceAction( // Ends when the first action (the driving) finishes
+                new RaceAction(
                         new SequentialAction(tab.build()),
                         new ParallelAction(
                                 autoActions.updateLL(),
                                 autoActions.turretTrackFieldCentric(drive, GOAL),
                                 autoActions.updateShooter(),
-
                                 (packet) -> {
-                                    // Add any custom telemetry here
                                     packet.put("Robot Pose X", drive.localizer.getPose().position.x);
                                     packet.put("Robot Pose Y", drive.localizer.getPose().position.y);
                                     packet.put("Turret Pos", robot.turret.getPosition());
-
-                                    // Return true to keep this "telemetry loop" running
                                     return true;
                                 }
                         )
                 )
         );
-
     }
 }
