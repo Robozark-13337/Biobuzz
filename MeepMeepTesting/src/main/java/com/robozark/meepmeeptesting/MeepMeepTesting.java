@@ -25,10 +25,11 @@ public class MeepMeepTesting {
         final Vector2d COLLECT_3 = new Vector2d(60, 23);
         final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
         final Vector2d SHOOTY_2 = new Vector2d(58, 10);
+        final Vector2d PARK_CORNER = new Vector2d(40, 60);
         // for Zak and Jack
-        final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
+        //final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
         // for Kaz
-        //final Pose2d startPose = new Pose2d(62, 14, Math.toRadians(0));
+        final Pose2d startPose = new Pose2d(62, 9, Math.toRadians(180));
 
 
 
@@ -72,20 +73,20 @@ public class MeepMeepTesting {
 //        );
 
         // Jack Auto Trajectory
-        myFirstBot.runAction(
-                myFirstBot.getDrive().actionBuilder(startPose)
-                        .waitSeconds(3) // Shoot sequence
-                        .splineTo(PARK_1, Math.toRadians(30))
-                        .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(30))
-                        .build()
-        );
-
-        // Bum 5 point auto (Kaz)
 //        myFirstBot.runAction(
 //                myFirstBot.getDrive().actionBuilder(startPose)
-//                        .splineToLinearHeading(new Pose2d(new Vector2d(50, 60), Math.toRadians(90)), Math.toRadians(90))
+//                        .waitSeconds(3) // Shoot sequence
+//                        .splineTo(PARK_1, Math.toRadians(30))
+//                        .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(30))
 //                        .build()
 //        );
+
+        // Bum 5 point auto (Kaz)
+        myFirstBot.runAction(
+                myFirstBot.getDrive().actionBuilder(startPose)
+                        .splineToLinearHeading(new Pose2d(PARK_CORNER, Math.toRadians(270)), Math.toRadians(90), new TranslationalVelConstraint(50.0))
+                        .build()
+        );
 
         try {
             meepMeep.setBackground(ImageIO.read(Objects.requireNonNull(

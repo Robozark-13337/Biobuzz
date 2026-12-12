@@ -15,7 +15,7 @@ import java.lang.Math;
 @Autonomous(name = "Kaz", group = "Auto")
 public class Kaz extends LinearOpMode {
     final Vector2d GOAL = new Vector2d(20, Robot.alliance == Robot.Alliance.RED ? 22 : -22);
-    final Vector2d PARK_CORNER = new Vector2d(40, 55);
+    final Vector2d PARK_CORNER = new Vector2d(40, 60);
 
     final Pose2d startPose = new Pose2d(62, 9, Math.toRadians(180));
 
@@ -45,7 +45,7 @@ public class Kaz extends LinearOpMode {
         if (isStopRequested()) return;
 
         TrajectoryActionBuilder tab = drive.actionBuilder(startPose, poseMap)
-                .splineToLinearHeading(new Pose2d(PARK_CORNER, Math.toRadians(270)), Math.toRadians(90), new TranslationalVelConstraint(50.0));;
+                .splineToLinearHeading(new Pose2d(PARK_CORNER, Math.toRadians(270)), Math.toRadians(90), new TranslationalVelConstraint(50.0));
 
         Actions.runBlocking(
                 new RaceAction(
