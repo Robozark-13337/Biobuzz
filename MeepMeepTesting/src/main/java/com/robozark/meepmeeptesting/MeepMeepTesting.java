@@ -19,7 +19,7 @@ public class MeepMeepTesting {
         final Vector2d PIVOT_2 = new Vector2d(25, 40);
         final Vector2d PIVOT_3 = new Vector2d(45, 15);
         final Vector2d PARK_1 = new Vector2d(-34, 30);
-        final Vector2d PARK_2 = new Vector2d(25, 61);
+        final Vector2d PARK_2 = new Vector2d(25, 63);
         final Vector2d COLLECT_1 = new Vector2d(-61, 60);
         final Vector2d COLLECT_2 = new Vector2d(-61, 45);
         final Vector2d COLLECT_3 = new Vector2d(60, 23);
@@ -85,7 +85,7 @@ public class MeepMeepTesting {
                         .build()
         );
 
-        // Bum 5 point auto (Kaz)
+//         Bum 5 point auto (Kaz)
 //        myFirstBot.runAction(
 //                myFirstBot.getDrive().actionBuilder(startPose)
 //                        .splineToLinearHeading(new Pose2d(PARK_CORNER, Math.toRadians(270)), Math.toRadians(90), new TranslationalVelConstraint(50.0))

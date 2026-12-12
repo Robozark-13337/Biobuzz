@@ -26,7 +26,7 @@ public class Jack extends LinearOpMode {
     final Vector2d GOAL = new Vector2d(-20, 22);
     final Vector2d SLAM_1 = new Vector2d(-55, 9);
     final Vector2d SLAM_2 = new Vector2d(-62, 9);
-    final Vector2d PARK_2 = new Vector2d(30, 61);
+    final Vector2d PARK_2 = new Vector2d(30, 63);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
     final Pose2d startPose = new Pose2d(-60, 9, Math.toRadians(0)); // start
 
