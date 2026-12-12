@@ -30,8 +30,7 @@ public class Robot{
     public static double LATCH_CLOSED = 0.3;
     public static double Push_Back_Up = 1;
     public static double Push_Back_Down = 0;
-    public static double Transfer_Power = 0.75;
-
+    public static double Transfer_Power = 0.9;
 
     public FtcDashboard dashboard;
     public Telemetry dashboardTelemetry;

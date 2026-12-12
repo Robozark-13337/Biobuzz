@@ -22,10 +22,10 @@ public class Shooter {
 
     /* ---------------- Tunable Config Values ---------------- */
     // Left Flywheel Tuning
-    public static double LEFT_kP = 0.015;
+    public static double LEFT_kP = 0.0085;
     public static double LEFT_kI = 0.0;
     public static double LEFT_kD = 0.0;
-    public static double LEFT_kV = 0.00057;
+    public static double LEFT_kV = 0.00063;
 
     // Right Flywheel Tuning
     public static double RIGHT_kP = 0.003;
@@ -35,7 +35,7 @@ public class Shooter {
 
     public static double VELO_TOL = 20;
     public static double IDLE_VELO = 500; // Match your LUT sign (negative)
-    public static double DROP_THRESHOLD = -500; // Configurable negative derivative threshold (ticks/sec^2)
+    public static double DROP_THRESHOLD = -1000; // Configurable negative derivative threshold (ticks/sec^2)
 
     public static Mode mode = Mode.RAW;
 //    public static double shootVelocity = Robot.SHOOTER_READY_VELOCITY;
@@ -158,6 +158,15 @@ public class Shooter {
     public boolean isAtTargetVelocity() {
         return Math.abs(targetVelocity - left.getVelocity()) < VELO_TOL &&
                Math.abs(targetVelocity - right.getVelocity()) < VELO_TOL;
+    }
+
+    public boolean isBelowTargetVelocity() {
+        return left.getVelocity() < (targetVelocity - VELO_TOL) ||
+               right.getVelocity() < (targetVelocity - VELO_TOL);
+    }
+
+    public boolean isReadyToTransfer() {
+        return isAtTargetVelocity() && !isBelowTargetVelocity() && !isVelocityDropping();
     }
 
     public double getLeftDerivative() {

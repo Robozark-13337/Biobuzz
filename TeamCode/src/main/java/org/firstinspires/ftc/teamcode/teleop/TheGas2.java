@@ -140,7 +140,7 @@ public class TheGas2 extends LinearOpMode {
                 if (shootFixed) {
                     robot.shooter.setMode(Shooter.Mode.FIXED);
                     robot.shooter.setTargetVelocity(Robot.SHOOTER_READY_VELOCITY);
-                    if (robot.shooter.isAtTargetVelocity() && !robot.shooter.isVelocityDropping()) {
+                    if (robot.shooter.isAtTargetVelocity()) {
                         robot.latch.setPosition(LATCH_OPEN);
                         robot.intake.runTransfer();
                     } else {
@@ -148,7 +148,7 @@ public class TheGas2 extends LinearOpMode {
                     }
                 } else if (shootDynamic) {
                     robot.shooter.setMode(Shooter.Mode.DYNAMIC);
-                    if (robot.shooter.isAtTargetVelocity() && !robot.shooter.isVelocityDropping()) {
+                    if (robot.shooter.isReadyToTransfer()) {
                         robot.latch.setPosition(LATCH_OPEN);
                         robot.intake.runTransfer();
                     } else {
