@@ -30,7 +30,7 @@ public class Jack extends LinearOpMode {
     final Vector2d PIVOT_3 = new Vector2d(45, 15);
 
     final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
-    final Vector2d PARK_2 = new Vector2d(45, 61);
+    final Vector2d PARK_2 = new Vector2d(25, 61);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
 
     final Vector2d COLLECT_1 = new Vector2d(-61, 60);
@@ -76,12 +76,11 @@ public class Jack extends LinearOpMode {
         if (isStopRequested()) return;
 
         TrajectoryActionBuilder tab = drive.actionBuilder(startPose, poseMap)
-                // Preload score
+                // 1. Shoot Preload Piece
+                .stopAndAdd(shootSequence(autoActions))
 
-                .waitSeconds(7)
-
-                .splineTo(PARK_1, Math.toRadians(45))
-                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), 1);
+                .splineTo(PARK_1, Math.toRadians(30))
+                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(30));
 
         Actions.runBlocking(
                 new RaceAction(
