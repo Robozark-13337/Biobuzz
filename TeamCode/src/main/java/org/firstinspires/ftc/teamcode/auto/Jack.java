@@ -46,7 +46,7 @@ public class Jack extends LinearOpMode {
 
     private Action shootSequence(AutoActions autoActions) {
         return new SequentialAction(
-                autoActions.shooterIdle(),
+//                autoActions.shooterIdle(),
                 autoActions.fire(600),
                 new SleepAction(5.0),
                 autoActions.stopShooter()
@@ -64,9 +64,9 @@ public class Jack extends LinearOpMode {
 
         TrajectoryActionBuilder tab = drive.actionBuilder(startPose, poseMap)
                 // 1. Shoot Preload Piece
-                .stopAndAdd(autoActions.intake())
+//                .stopAndAdd(autoActions.intake())
                 .stopAndAdd(shootSequence(autoActions))
-                .stopAndAdd(autoActions.stopIntake())
+//                .stopAndAdd(autoActions.stopIntake())
 
                 .splineTo(PARK_1, Math.toRadians(30))
                 .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(90));
