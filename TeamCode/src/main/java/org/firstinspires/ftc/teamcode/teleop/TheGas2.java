@@ -140,25 +140,20 @@ public class TheGas2 extends LinearOpMode {
                 if (shootFixed) {
                     robot.shooter.setMode(Shooter.Mode.FIXED);
                     robot.shooter.setTargetVelocity(Robot.SHOOTER_READY_VELOCITY);
-                    if (robot.shooter.isAtTargetVelocity()) {
+                    if (robot.shooter.isAtTargetVelocity() && !robot.shooter.isVelocityDropping()) {
                         robot.latch.setPosition(LATCH_OPEN);
                         robot.intake.runTransfer();
+                    } else {
+                        robot.intake.stopIntake();
                     }
                 } else if (shootDynamic) {
                     robot.shooter.setMode(Shooter.Mode.DYNAMIC);
-                    if (robot.shooter.isAtTargetVelocity()) {
+                    if (robot.shooter.isAtTargetVelocity() && !robot.shooter.isVelocityDropping()) {
                         robot.latch.setPosition(LATCH_OPEN);
                         robot.intake.runTransfer();
-
+                    } else {
+                        robot.intake.stopIntake();
                     }
-//            } else if (gamepad2.right_trigger >= .05) {
-//                robot.shooter.setMode(Shooter.Mode.RAW);
-//                robot.shooter.setRaw(gamepad2.right_trigger);
-//                if (gamepad2.left_bumper) {
-//                    robot.latch.setPosition(LATCH_OPEN);
-//                    robot.intake.runIntake();
-//                    robot.intake.runTransfer();
-//                }
                 } else if (intakeOut) {
                     robot.intake.runOutTake();
                     robot.latch.setPosition(LATCH_OPEN);

@@ -35,6 +35,7 @@ public class Shooter {
 
     public static double VELO_TOL = 20;
     public static double IDLE_VELO = 500; // Match your LUT sign (negative)
+    public static double DROP_THRESHOLD = -500; // Configurable negative derivative threshold (ticks/sec^2)
 
     public static Mode mode = Mode.RAW;
 //    public static double shootVelocity = Robot.SHOOTER_READY_VELOCITY;
@@ -47,6 +48,10 @@ public class Shooter {
     private final PIDController leftPid = new PIDController();
     private final PIDController rightPid = new PIDController();
     private final InterpLUT distToVelo;
+
+    private double lastLeftVelo = 0;
+    private double leftDerivative = 0;
+    private final com.qualcomm.robotcore.util.ElapsedTime veloTimer = new com.qualcomm.robotcore.util.ElapsedTime();
 
     private final Robot robot;
 
@@ -118,8 +123,17 @@ public class Shooter {
         double leftMeasured = left.getVelocity();
         double rightMeasured = right.getVelocity();
 
+        // Calculate left velocity derivative (ticks/sec^2)
+        double dt = veloTimer.seconds();
+        veloTimer.reset();
+        if (dt > 0.0001) {
+            leftDerivative = (leftMeasured - lastLeftVelo) / dt;
+        }
+        lastLeftVelo = leftMeasured;
+
         robot.flightRecorder.addData("Left Measured", leftMeasured);
         robot.flightRecorder.addData("Right Measured", rightMeasured);
+        robot.flightRecorder.addData("Left Derivative", leftDerivative);
         robot.flightRecorder.addData("Target", target);
 
         double vScale = 13.0 / battery.getVoltage();
@@ -144,6 +158,14 @@ public class Shooter {
     public boolean isAtTargetVelocity() {
         return Math.abs(targetVelocity - left.getVelocity()) < VELO_TOL &&
                Math.abs(targetVelocity - right.getVelocity()) < VELO_TOL;
+    }
+
+    public double getLeftDerivative() {
+        return leftDerivative;
+    }
+
+    public boolean isVelocityDropping() {
+        return leftDerivative < DROP_THRESHOLD;
     }
 
     public void setTargetVelocity(double v) {
