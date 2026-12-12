@@ -30,7 +30,7 @@ public class Jack extends LinearOpMode {
     final Vector2d PIVOT_3 = new Vector2d(45, 15);
 
     final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
-    final Vector2d PARK_2 = new Vector2d(25, 61);
+    final Vector2d PARK_2 = new Vector2d(30, 61);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
 
     final Vector2d COLLECT_1 = new Vector2d(-61, 60);
