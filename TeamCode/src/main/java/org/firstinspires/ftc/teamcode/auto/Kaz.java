@@ -15,9 +15,9 @@ import java.lang.Math;
 @Autonomous(name = "Kaz", group = "Auto")
 public class Kaz extends LinearOpMode {
     final Vector2d GOAL = new Vector2d(20, Robot.alliance == Robot.Alliance.RED ? 22 : -22);
-    final Vector2d PARK_CORNER = new Vector2d(40, 60);
+    final Vector2d PARK_CORNER = new Vector2d(40, 60); // end
 
-    final Pose2d startPose = new Pose2d(62, 9, Math.toRadians(180));
+    final Pose2d startPose = new Pose2d(62, 9, Math.toRadians(180)); // start
 
     PoseMap poseMap = Robot.alliance == Robot.Alliance.RED
             ? (pose -> pose)

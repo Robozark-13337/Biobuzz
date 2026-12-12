@@ -32,14 +32,12 @@ public class Jack extends LinearOpMode {
     final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
     final Vector2d PARK_2 = new Vector2d(30, 61);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
-
     final Vector2d COLLECT_1 = new Vector2d(-61, 60);
     final Vector2d COLLECT_2 = new Vector2d(-61, 45);
     final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
     final Vector2d COLLECT_3 = new Vector2d(60, 23);
     final Vector2d SHOOTY_2 = new Vector2d(58, 10);
-
-    final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
+    final Pose2d startPose = new Pose2d(-60, 9, Math.toRadians(180)); // start
 
     PoseMap poseMap = Robot.alliance == Robot.Alliance.RED
             ? (pose -> pose)
@@ -80,7 +78,7 @@ public class Jack extends LinearOpMode {
                 .stopAndAdd(shootSequence(autoActions))
 
                 .splineTo(PARK_1, Math.toRadians(30))
-                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(30));
+                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(90));
 
         Actions.runBlocking(
                 new RaceAction(
