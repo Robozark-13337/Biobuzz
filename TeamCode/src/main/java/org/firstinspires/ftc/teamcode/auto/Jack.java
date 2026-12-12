@@ -69,7 +69,7 @@ public class Jack extends LinearOpMode {
 //                .stopAndAdd(autoActions.stopIntake())
 
                 .splineTo(PARK_1, Math.toRadians(30))
-                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(90));
+                .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(30));
 
         Actions.runBlocking(
                 new RaceAction(
