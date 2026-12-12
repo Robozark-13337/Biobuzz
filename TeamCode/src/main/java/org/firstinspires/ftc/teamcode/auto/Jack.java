@@ -24,6 +24,8 @@ import org.firstinspires.ftc.teamcode.Robot;
 public class Jack extends LinearOpMode {
     double GOAL_HEADING = Math.toRadians(135);
     final Vector2d GOAL = new Vector2d(-20, 22);
+    final Vector2d SLAM_1 = new Vector2d(-55, 9);
+    final Vector2d SLAM_2 = new Vector2d(-62, 9);
     final Vector2d PARK_2 = new Vector2d(30, 61);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
     final Pose2d startPose = new Pose2d(-60, 9, Math.toRadians(0)); // start
@@ -63,10 +65,15 @@ public class Jack extends LinearOpMode {
         if (isStopRequested()) return;
 
         TrajectoryActionBuilder tab = drive.actionBuilder(startPose, poseMap)
+                // Fast slam moves to SLAM_1 and SLAM_2
+//                .splineTo(SLAM_1, Math.toRadians(0), new TranslationalVelConstraint(100.0))
+//                .splineTo(SLAM_2, Math.toRadians(0), new TranslationalVelConstraint(100.0))
+                .lineToX(-55)
+                .lineToX(-65)
                 // 1. Shoot Preload Piece
-//                .stopAndAdd(autoActions.intake())
+                .stopAndAdd(autoActions.intake())
                 .stopAndAdd(shootSequence(autoActions))
-//                .stopAndAdd(autoActions.stopIntake())
+                .stopAndAdd(autoActions.stopIntake())
 
                 .splineTo(PARK_1, Math.toRadians(30))
                 .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(30));

@@ -26,6 +26,8 @@ public class MeepMeepTesting {
         final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
         final Vector2d SHOOTY_2 = new Vector2d(58, 10);
         final Vector2d PARK_CORNER = new Vector2d(40, 60);
+        final Vector2d SLAM_1 = new Vector2d(-55, 9);
+        final Vector2d SLAM_2 = new Vector2d(-62, 9);
         // for Zak and Jack
         final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
         // for Kaz
@@ -75,6 +77,8 @@ public class MeepMeepTesting {
         // Jack Auto Trajectory
         myFirstBot.runAction(
                 myFirstBot.getDrive().actionBuilder(startPose)
+                        .lineToX(-55)
+                        .lineToX(-65)
                         .waitSeconds(5) // Shoot sequence
                         .splineTo(PARK_1, Math.toRadians(30))
                         .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(30))
