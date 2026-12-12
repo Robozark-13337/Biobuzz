@@ -17,7 +17,7 @@ public class Kaz extends LinearOpMode {
     final Vector2d GOAL = new Vector2d(20, Robot.alliance == Robot.Alliance.RED ? 22 : -22);
     final Vector2d PARK_CORNER = new Vector2d(40, 55);
 
-    final Pose2d startPose = new Pose2d(62, 14, Math.toRadians(180));
+    final Pose2d startPose = new Pose2d(62, 9, Math.toRadians(180));
 
     PoseMap poseMap = Robot.alliance == Robot.Alliance.RED
             ? (pose -> pose)
