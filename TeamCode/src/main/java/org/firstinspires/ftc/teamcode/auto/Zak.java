@@ -71,31 +71,32 @@ public class Zak extends LinearOpMode {
                 // Preload score
                 .stopAndAdd(shootSequence(autoActions))
 
-                // 1. Intake Run: Turn on intake, drive through COLLECT_1 & COLLECT_2
+                // 1. Intake Run: Drive up to COLLECT_1 facing 90° (up), then back down to COLLECT_2 holding 90° heading
                 .stopAndAdd(autoActions.intake())
                 .splineTo(COLLECT_1, Math.toRadians(90), new TranslationalVelConstraint(50.0))
-                .splineTo(COLLECT_2, Math.toRadians(90), new TranslationalVelConstraint(30.0))
-                .stopAndAdd(new SleepAction(1.0))
+                .splineToConstantHeading(COLLECT_2, Math.toRadians(270), new TranslationalVelConstraint(30.0))
+                .stopAndAdd(new SleepAction(0.5))
                 .stopAndAdd(autoActions.stopIntake())
 
-                // 2. Smooth Pivoting across field
-                .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(15))
-                .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(345))
-                .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(285))
+                // 2. Fast & Smooth Pivoting: Match velocity constraints with MeepMeep
+                .splineToSplineHeading(new Pose2d(PIVOT_1, Math.toRadians(45)), Math.toRadians(0), new TranslationalVelConstraint(80.0))
+                .splineToSplineHeading(new Pose2d(PIVOT_2, Math.toRadians(0)), Math.toRadians(330), new TranslationalVelConstraint(100.0))
+                .splineToSplineHeading(new Pose2d(PIVOT_3, Math.toRadians(270)), Math.toRadians(270), new TranslationalVelConstraint(60.0))
 
                 // 3. Drive to SHOOTY_2 and shoot
-                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(225))
+                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(180))
                 .stopAndAdd(shootSequence(autoActions))
 
-                // 4. Collect 3: Move to prep pose, intake straight East to COLLECT_3, then back to prep
+                // 4. Collect 3: Swing East to COLLECT_3_PREP, drive East to COLLECT_3, and retrace back
                 .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(135))
                 .stopAndAdd(autoActions.intake())
-                .lineToX(COLLECT_3.x)
-                .lineToX(COLLECT_3_PREP.x)
+                .setTangent(0)
+                .splineTo(COLLECT_3, Math.toRadians(0))
+                .splineToLinearHeading(new Pose2d(COLLECT_3_PREP, Math.toRadians(0)), Math.toRadians(0))
                 .stopAndAdd(autoActions.stopIntake())
 
                 // 5. Return to SHOOTY_2 and shoot
-                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(225))
+                .splineToLinearHeading(new Pose2d(SHOOTY_2, Math.toRadians(180)), Math.toRadians(45))
                 .stopAndAdd(shootSequence(autoActions))
 
                 // 6. Parking Run

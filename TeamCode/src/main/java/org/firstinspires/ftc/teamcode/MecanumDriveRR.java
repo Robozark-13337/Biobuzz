@@ -73,18 +73,18 @@ public final class MecanumDriveRR {
         public double kA = 0.0001;
 
         // path profile parameters (in inches)
-        public double maxWheelVel = 70; // TODO: tune this based on your robot's capabilities; also used by dashboard for visualization, so set it to your actual max velocity
-        public double minProfileAccel = -35;
-        public double maxProfileAccel = 60;
+        public double maxWheelVel = 50; // tuned for smooth, controlled motion without wheel scrub
+        public double minProfileAccel = -30.0; // reduced magnitude to prevent wheel slip during braking
+        public double maxProfileAccel = 30.0;  // reduced magnitude to prevent wheel slip during takeoff
 
         // turn profile parameters (in radians)
         public double maxAngVel = Math.PI; // shared with path
         public double maxAngAccel = Math.PI;
 
-        // path controller gains
-        public double axialGain = 18.0;
-        public double lateralGain = 17.0;
-        public double headingGain = 13.0; // shared with turn
+        // path controller gains (tuned to prevent oscillation/fishtailing on drive encoders)
+        public double axialGain = 4.0;
+        public double lateralGain = 4.0;
+        public double headingGain = 3.0; // shared with turn
 
         public double axialVelGain = 0.0;
         public double lateralVelGain = 0.0;
