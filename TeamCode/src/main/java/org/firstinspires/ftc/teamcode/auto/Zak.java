@@ -52,7 +52,7 @@ public class Zak extends LinearOpMode {
     private Action shootSequence(AutoActions autoActions) {
         return new SequentialAction(
                 autoActions.shooterIdle(),
-                autoActions.fire(1100),
+                autoActions.fire(630),
                 new SleepAction(3.0),
                 autoActions.stopShooter()
         );
