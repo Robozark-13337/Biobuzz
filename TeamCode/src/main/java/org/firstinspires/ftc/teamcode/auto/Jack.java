@@ -24,20 +24,9 @@ import org.firstinspires.ftc.teamcode.Robot;
 public class Jack extends LinearOpMode {
     double GOAL_HEADING = Math.toRadians(135);
     final Vector2d GOAL = new Vector2d(-20, 22);
-
-    final Vector2d PIVOT_1 = new Vector2d(-35, 47);
-    final Vector2d PIVOT_2 = new Vector2d(25, 40);
-    final Vector2d PIVOT_3 = new Vector2d(45, 15);
-
-    final Pose2d GOAL_POSE = new Pose2d(GOAL, GOAL_HEADING);
     final Vector2d PARK_2 = new Vector2d(30, 61);
     final Vector2d PARK_1 = new Vector2d(-34, 30);
-    final Vector2d COLLECT_1 = new Vector2d(-61, 60);
-    final Vector2d COLLECT_2 = new Vector2d(-61, 45);
-    final Vector2d COLLECT_3_PREP = new Vector2d(46.5, 23);
-    final Vector2d COLLECT_3 = new Vector2d(60, 23);
-    final Vector2d SHOOTY_2 = new Vector2d(58, 10);
-    final Pose2d startPose = new Pose2d(-60, 9, Math.toRadians(180)); // start
+    final Pose2d startPose = new Pose2d(-60, 9, Math.toRadians(0)); // start
 
     PoseMap poseMap = Robot.alliance == Robot.Alliance.RED
             ? (pose -> pose)
@@ -58,8 +47,8 @@ public class Jack extends LinearOpMode {
     private Action shootSequence(AutoActions autoActions) {
         return new SequentialAction(
                 autoActions.shooterIdle(),
-                autoActions.fire(1100),
-                new SleepAction(3.0),
+                autoActions.fire(600),
+                new SleepAction(5.0),
                 autoActions.stopShooter()
         );
     }
@@ -75,7 +64,9 @@ public class Jack extends LinearOpMode {
 
         TrajectoryActionBuilder tab = drive.actionBuilder(startPose, poseMap)
                 // 1. Shoot Preload Piece
+                .stopAndAdd(autoActions.intake())
                 .stopAndAdd(shootSequence(autoActions))
+                .stopAndAdd(autoActions.stopIntake())
 
                 .splineTo(PARK_1, Math.toRadians(30))
                 .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(90));

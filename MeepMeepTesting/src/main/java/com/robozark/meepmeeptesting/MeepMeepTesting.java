@@ -75,7 +75,7 @@ public class MeepMeepTesting {
         // Jack Auto Trajectory
         myFirstBot.runAction(
                 myFirstBot.getDrive().actionBuilder(startPose)
-                        .waitSeconds(3) // Shoot sequence
+                        .waitSeconds(5) // Shoot sequence
                         .splineTo(PARK_1, Math.toRadians(30))
                         .splineToLinearHeading(new Pose2d(PARK_2, Math.toRadians(270)), Math.toRadians(30))
                         .build()
