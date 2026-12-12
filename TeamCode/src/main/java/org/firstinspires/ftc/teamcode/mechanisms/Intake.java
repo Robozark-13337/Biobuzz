@@ -42,6 +42,7 @@ public class Intake {
     }
     public void runTransfer() {
         IntakeServo1.setPower(1.0);
+        IntakeMotor.setPower(Robot.Transfer_Power);
     }
 
     public void stopIntake() {

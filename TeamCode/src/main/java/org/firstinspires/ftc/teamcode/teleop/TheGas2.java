@@ -3,7 +3,10 @@ package org.firstinspires.ftc.teamcode.teleop;
 import static org.firstinspires.ftc.teamcode.Robot.LATCH_CLOSED;
 import static org.firstinspires.ftc.teamcode.Robot.LATCH_OPEN;
 
+import com.acmerobotics.dashboard.FtcDashboard;
 import com.acmerobotics.dashboard.config.Config;
+import com.acmerobotics.dashboard.telemetry.MultipleTelemetry;
+import com.acmerobotics.dashboard.telemetry.TelemetryPacket;
 import com.acmerobotics.roadrunner.Pose2d;
 import com.acmerobotics.roadrunner.Pose2dDual;
 import com.acmerobotics.roadrunner.PoseMap;
@@ -11,6 +14,7 @@ import com.acmerobotics.roadrunner.Vector2d;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.Drawing;
 import org.firstinspires.ftc.teamcode.MecanumDriveRR;
 import org.firstinspires.ftc.teamcode.Robot;
 import org.firstinspires.ftc.teamcode.mechanisms.LimeLight;
@@ -24,12 +28,14 @@ public class TheGas2 extends LinearOpMode {
     public void runOpMode() {
 
         Robot robot = Robot.get().Init(Robot.Mode.TELEOP, hardwareMap, telemetry);
+        telemetry = new MultipleTelemetry(telemetry, FtcDashboard.getInstance().getTelemetry());
 
         final Vector2d Blue_Audience = new Vector2d(-16, 10);
         final Vector2d Blue_Opposite = new Vector2d(16, 10);
         final Vector2d Red_Audience = new Vector2d(-16, -10);
         final Vector2d Red_Opposite = new Vector2d(16, -16);
-        final Pose2d startPose = new Pose2d(-60, 14, Math.toRadians(0));
+        final Pose2d startPose = new Pose2d(61, -14, Math.toRadians(180));
+        Pose2d robotpose;
 
 
         PoseMap poseMap = Robot.alliance == Robot.Alliance.RED
@@ -53,7 +59,7 @@ public class TheGas2 extends LinearOpMode {
             if (robot.limelight != null) robot.limelight.getAprilTags();
             boolean isIdle = false;
             waitForStart();
-            MecanumDriveRR drive = new MecanumDriveRR(hardwareMap, mappedStartPose);
+            MecanumDriveRR drive = new MecanumDriveRR(hardwareMap, startPose);
             double tagX = 0;
             double tagArea = 0;
             boolean hasTarget = false;
@@ -136,14 +142,12 @@ public class TheGas2 extends LinearOpMode {
                     robot.shooter.setTargetVelocity(Robot.SHOOTER_READY_VELOCITY);
                     if (robot.shooter.isAtTargetVelocity()) {
                         robot.latch.setPosition(LATCH_OPEN);
-                        robot.intake.runIntake();
                         robot.intake.runTransfer();
                     }
                 } else if (shootDynamic) {
                     robot.shooter.setMode(Shooter.Mode.DYNAMIC);
                     if (robot.shooter.isAtTargetVelocity()) {
                         robot.latch.setPosition(LATCH_OPEN);
-                        robot.intake.runIntake();
                         robot.intake.runTransfer();
 
                     }
@@ -156,7 +160,6 @@ public class TheGas2 extends LinearOpMode {
 //                    robot.intake.runTransfer();
 //                }
                 } else if (intakeOut) {
-                    robot.shooter.setRaw(-0.5);
                     robot.intake.runOutTake();
                     robot.latch.setPosition(LATCH_OPEN);
                 } else if (intakeIn) {
@@ -201,9 +204,30 @@ public class TheGas2 extends LinearOpMode {
 
 
                 robot.flightRecorder.update();
+                robotpose = drive.localizer.getPose();
+
+                TelemetryPacket packet = new TelemetryPacket();
+                packet.fieldOverlay().setStroke("#3F" +
+                        "51B5");
+                Drawing.drawRobot(packet.fieldOverlay(), robotpose);
+                FtcDashboard.getInstance().sendTelemetryPacket(packet);
             }
         } finally {
             robot.stop();
         }
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+

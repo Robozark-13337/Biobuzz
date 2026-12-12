@@ -21,12 +21,20 @@ public class Shooter {
     public enum Mode { RAW, FIXED, DYNAMIC }
 
     /* ---------------- Tunable Config Values ---------------- */
-    public static double kP = 0.003;
-    public static double kI = 0.0;
-    public static double kD = 0.0;
-    public static double kV = 0.00039;
+    // Left Flywheel Tuning
+    public static double LEFT_kP = 0.015;
+    public static double LEFT_kI = 0.0;
+    public static double LEFT_kD = 0.0;
+    public static double LEFT_kV = 0.00057;
+
+    // Right Flywheel Tuning
+    public static double RIGHT_kP = 0.003;
+    public static double RIGHT_kI = 0.0;
+    public static double RIGHT_kD = 0.0;
+    public static double RIGHT_kV = 0.00039;
+
     public static double VELO_TOL = 20;
-    public static double IDLE_VELO = 900; // Match your LUT sign (negative)
+    public static double IDLE_VELO = 500; // Match your LUT sign (negative)
 
     public static Mode mode = Mode.RAW;
 //    public static double shootVelocity = Robot.SHOOTER_READY_VELOCITY;
@@ -114,15 +122,16 @@ public class Shooter {
         robot.flightRecorder.addData("Right Measured", rightMeasured);
         robot.flightRecorder.addData("Target", target);
 
-        // Feedforward handles the bulk of the power based on battery voltage
-        double ff = kV * target * (13.0 / battery.getVoltage());
+        double vScale = 13.0 / battery.getVoltage();
+        double leftFF = LEFT_kV * target * vScale;
+        double rightFF = RIGHT_kV * target * vScale;
 
-        // Independent PID calculations for left and right flywheels
-        double leftFeedback = leftPid.calculate(leftMeasured, target);
-        double rightFeedback = rightPid.calculate(rightMeasured, target);
+        // Independent PID calculations with separate tuning constants for left and right flywheels
+        double leftFeedback = leftPid.calculate(leftMeasured, target, LEFT_kP, LEFT_kI, LEFT_kD);
+        double rightFeedback = rightPid.calculate(rightMeasured, target, RIGHT_kP, RIGHT_kI, RIGHT_kD);
 
-        double leftPower = ff + leftFeedback;
-        double rightPower = ff + rightFeedback;
+        double leftPower = leftFF + leftFeedback;
+        double rightPower = rightFF + rightFeedback;
 
         // Clip between 0 and 1 to prevent aggressive reverse-braking.
         left.setPower(Range.clip(leftPower, 0, 1));
@@ -170,7 +179,7 @@ public class Shooter {
         private com.qualcomm.robotcore.util.ElapsedTime timer = new com.qualcomm.robotcore.util.ElapsedTime();
         private boolean hasRun = false;
 
-        public double calculate(double measured, double target) {
+        public double calculate(double measured, double target, double p, double i, double d) {
             double error = target - measured;
 
             // Get delta time in seconds
@@ -194,7 +203,7 @@ public class Shooter {
             double derivative = (error - prevError) / dt;
             prevError = error;
 
-            return (kP * error) + (kI * integral) + (kD * derivative);
+            return (p * error) + (i * integral) + (d * derivative);
         }
 
         // Call this when you completely stop the shooter to wipe out old data
